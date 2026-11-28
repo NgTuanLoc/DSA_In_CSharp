@@ -23,13 +23,13 @@ public static class TwoPointers
     {
         var left = 0;
         var right = list.Count - 1;
-        while (left != right)
+        while (left < right)
         {
             var sum = list[left] + list[right];
             if (sum == target) return true;
 
             if (sum > target) right--;
-            if (sum < target) left++;
+            else left++;
         }
 
         return false;

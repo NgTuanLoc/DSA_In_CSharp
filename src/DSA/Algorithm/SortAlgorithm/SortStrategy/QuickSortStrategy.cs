@@ -1,43 +1,39 @@
-using System.Diagnostics;
-
 namespace DSA.Algorithm.SortAlgorithm.SortStrategy;
+
 public class QuickSortStrategy : ISortStrategy
 {
     public List<int> GetSortList(List<int> data)
     {
-        var stopWatch = new Stopwatch();
-        stopWatch.Start();
         QuickSort(data, 0, data.Count - 1);
-        stopWatch.Stop();
-        TimeSpan elapsedTime = stopWatch.Elapsed;
-        Console.WriteLine($"[QUICK SORT] Elapsed Time: {elapsedTime.TotalMicroseconds}");
         return data;
     }
-    private void QuickSort(List<int> list, int left, int right)
+
+    // Put a pivot in its final position, then sort the items on each side of it. O(n log n) on average.
+    private static void QuickSort(List<int> data, int left, int right)
     {
         if (left >= right) return;
-        var pivotIndex = Pivot(list, left, right);
-        QuickSort(list, left, pivotIndex - 1);
-        QuickSort(list, pivotIndex + 1, right);
+
+        var pivotIndex = Partition(data, left, right);
+        QuickSort(data, left, pivotIndex - 1);
+        QuickSort(data, pivotIndex + 1, right);
     }
-    private static int Pivot(List<int> list, int start, int end)
+
+    // Uses data[start] as the pivot: moves every smaller item to its left and returns the pivot's final index.
+    private static int Partition(List<int> data, int start, int end)
     {
-        var pivot = list[start];
+        var pivot = data[start];
         var swapIndex = start;
 
-        for (int i = start + 1; i <= end; i++)
+        for (var i = start + 1; i <= end; i++)
         {
-            if (pivot > list[i])
+            if (data[i] < pivot)
             {
                 swapIndex++;
-                Swap(list, swapIndex, i);
+                (data[swapIndex], data[i]) = (data[i], data[swapIndex]);
             }
         }
-        Swap(list, start, swapIndex);
+
+        (data[start], data[swapIndex]) = (data[swapIndex], data[start]);
         return swapIndex;
-    }
-    private static void Swap(List<int> data, int i, int j)
-    {
-        (data[j], data[i]) = (data[i], data[j]);
     }
 }

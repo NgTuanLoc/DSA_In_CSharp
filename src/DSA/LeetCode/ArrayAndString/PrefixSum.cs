@@ -1,21 +1,15 @@
-﻿namespace DSA.LeetCode.ArrayAndString;
+namespace DSA.LeetCode.ArrayAndString;
 
-// TIPS
-//  =========================== Building a prefix ===========================
-//Given an array nums,
-
-//prefix = [nums[0]]
-//for (int i = 1; i<nums.length; i++)
-//    prefix.append(nums[i] + prefix[prefix.length - 1])
-//
-// Formular to calculate the sum of subArray[i, j] = prefix[j] - prefix[i] + num[i]
-
-public class PrefixSum
+// Prefix sum: prefix[i] = nums[0] + nums[1] + ... + nums[i], built once in O(n):
+//   prefix = [nums[0]]
+//   for i in 1..n-1: prefix.append(prefix[i - 1] + nums[i])
+// The sum of the subarray nums[i..j] is then prefix[j] - prefix[i] + nums[i], answered in O(1).
+public static class PrefixSum
 {
-    //Example 1: Given an integer array nums, an array queries where queries[i] = [x, y] and an integer limit, return a boolean array that represents the answer to each query.A query is true if the sum of the subarray from x to y is less than limit, or false otherwise.
-
-    //For example, given nums = [1, 6, 3, 2, 7, 2], queries = [[0, 3], [2, 5], [2, 4]], and limit = 13, the answer is [true, false, true]. For each query, the subarray sums are [12, 14, 12].
-
+    // Example 1: Given an integer array nums, an array queries where queries[i] = [x, y] and an integer limit,
+    // return a boolean array that answers each query: true if the sum of the subarray from x to y is less than limit.
+    // e.g. nums = [1, 6, 3, 2, 7, 2], queries = [[0, 3], [2, 5], [2, 4]], limit = 13 -> [true, false, true]
+    // (the subarray sums are [12, 14, 12]).
     public static List<bool> AnswerQueries(List<int> nums, List<List<int>> queries, int limit)
     {
         List<int> prefix = [nums[0]];
@@ -26,13 +20,11 @@ public class PrefixSum
             prefix.Add(nums[i] + prefix[^1]);
         }
 
-        foreach (var item in queries)
+        foreach (var query in queries)
         {
-            var left = item[0];
-            var right = item[1];
-
-            var temp = prefix[right] - prefix[left] + nums[left];
-            answers.Add(temp < limit);
+            var left = query[0];
+            var right = query[1];
+            answers.Add(prefix[right] - prefix[left] + nums[left] < limit);
         }
 
         return answers;
@@ -40,31 +32,32 @@ public class PrefixSum
 
     public static int WaysToSplitArray(List<int> nums)
     {
-        //https://leetcode.com/problems/number-of-ways-to-split-array/description/
+        // https://leetcode.com/problems/number-of-ways-to-split-array/
         List<int> prefix = [nums[0]];
 
-        for (int i = 1; i < nums.Count; i++)
+        for (var i = 1; i < nums.Count; i++)
         {
             prefix.Add(nums[i] + prefix[^1]);
         }
 
-        int result = 0;
-        for (int i = 0; i < nums.Count - 1; i++)
+        var result = 0;
+        for (var i = 0; i < nums.Count - 1; i++)
         {
-            int left = prefix[i];
-            int right = prefix[nums.Count - 1] - prefix[i + 1] + nums[i + 1];
+            var left = prefix[i];
+            var right = prefix[nums.Count - 1] - prefix[i + 1] + nums[i + 1];
             if (left >= right) result++;
         }
 
         return result;
     }
+
     public static int[] RunningSum(int[] nums)
     {
-        //https://leetcode.com/problems/running-sum-of-1d-array/description/
-        int[] result = new int[nums.Length];
+        // https://leetcode.com/problems/running-sum-of-1d-array/
+        var result = new int[nums.Length];
         result[0] = nums[0];
 
-        for (int i = 1; i < nums.Length; i++)
+        for (var i = 1; i < nums.Length; i++)
         {
             result[i] = nums[i] + result[i - 1];
         }
@@ -74,26 +67,25 @@ public class PrefixSum
 
     public static int MinStartValue(int[] nums)
     {
-        //https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/description/
-        int[] prefix = new int[nums.Length];
+        // https://leetcode.com/problems/minimum-value-to-get-positive-step-by-step-sum/
+        var prefix = new int[nums.Length];
         prefix[0] = nums[0];
 
-        for (int i = 1; i < nums.Length; i++)
+        for (var i = 1; i < nums.Length; i++)
         {
             prefix[i] = nums[i] + prefix[i - 1];
         }
 
-        var result = 1 - prefix.Min();
-
-        return result < 1 ? 1 : result;
+        return Math.Max(1, 1 - prefix.Min());
     }
 
     public static int[] GetAverages(int[] nums, int k)
     {
-        // https://leetcode.com/problems/k-radius-subarray-averages/description/
+        // https://leetcode.com/problems/k-radius-subarray-averages/
         var result = new int[nums.Length];
         var prefix = new long[nums.Length];
         prefix[0] = nums[0];
+
         for (var i = 1; i < nums.Length; i++)
         {
             prefix[i] = prefix[i - 1] + nums[i];
@@ -109,9 +101,8 @@ public class PrefixSum
                 continue;
             }
 
-            var n = rightIndex - leftIndex + 1;
-            var sum = prefix[rightIndex] - prefix[leftIndex] + nums[i - k];
-            result[i] = Convert.ToInt32(sum / n);
+            var sum = prefix[rightIndex] - prefix[leftIndex] + nums[leftIndex];
+            result[i] = (int)(sum / (2 * k + 1));
         }
 
         return result;
@@ -120,43 +111,35 @@ public class PrefixSum
     public static int LargestAltitude(int[] gain)
     {
         // https://leetcode.com/problems/find-the-highest-altitude/
-        int answer = 0;
-        List<int> altitudeList = [0];
+        // The altitude after each step is a running prefix sum of gain.
+        var altitude = 0;
+        var highest = 0;
 
-        for (int i = 0; i < gain.Length; i++)
+        foreach (var step in gain)
         {
-            altitudeList.Add(altitudeList[i] + gain[i]);
-            answer = Math.Max(answer, altitudeList[^1]);
+            altitude += step;
+            highest = Math.Max(highest, altitude);
         }
 
-        return answer;
+        return highest;
     }
 
     public static int PivotIndex(int[] nums)
     {
-        // https://leetcode.com/problems/find-pivot-index/description/
+        // https://leetcode.com/problems/find-pivot-index/
         List<int> prefix = [nums[0]];
-        var n = nums.Length;
 
-        if (nums.Length == 1) return 0;
-
-        for (var i = 1; i < n; i++)
+        for (var i = 1; i < nums.Length; i++)
         {
             prefix.Add(prefix[^1] + nums[i]);
         }
 
-        for (var pivot = 0; pivot < n - 1; pivot++)
+        for (var i = 0; i < nums.Length; i++)
         {
-            var sumRight = prefix[^1] - prefix[pivot + 1] + nums[pivot + 1];
-
-            if (pivot == 0)
-            {
-                if (sumRight == 0) return 0;
-                continue;
-            }
-            if (prefix[pivot - 1] == sumRight) return pivot;
+            var leftSum = prefix[i] - nums[i];
+            var rightSum = prefix[^1] - prefix[i];
+            if (leftSum == rightSum) return i;
         }
-        if (prefix[n - 2] == 0) return n - 1;
 
         return -1;
     }

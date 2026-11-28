@@ -43,4 +43,16 @@ public class MostPointsTests
 
         Assert.Equal(10, result);
     }
+
+    /// <summary>
+    /// Tests the top-down (memoized) approach agrees with the bottom-up one.
+    /// </summary>
+    [Fact]
+    public void MostPointsTopDown_AgreesWithBottomUp()
+    {
+        int[][] questions = [[3, 2], [4, 3], [4, 4], [2, 5]];
+
+        Assert.Equal(5, new SolvingQuestionsWithBrainpowerSolution().MostPointsTopDown(0, questions));
+        Assert.Equal(5, SolvingQuestionsWithBrainpowerSolution.MostPointsBottomUp(questions));
+    }
 }

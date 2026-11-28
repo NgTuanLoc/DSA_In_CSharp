@@ -1,100 +1,72 @@
-﻿using System.Text;
+using System.Text;
 
 namespace DSA.LeetCode.Hashing;
 
-public abstract class Practice
+public static class Practice
 {
     public static IList<IList<string>> GroupAnagrams(string[] strs)
     {
         // https://leetcode.com/problems/group-anagrams/
-        IList<IList<string>> result = [];
-        Dictionary<string, List<string>> dict = [];
+        // Anagrams share the same letters, so their sorted letters make a common key.
+        Dictionary<string, List<string>> groups = [];
 
-        foreach (var item in strs)
+        foreach (var word in strs)
         {
-            var key = SortString(item);
-            if (!dict.TryGetValue(key, out var value))
+            var key = SortString(word);
+            if (!groups.TryGetValue(key, out var group))
             {
-                value = ([item]);
-                dict.Add(key, value);
-                continue;
+                group = [];
+                groups[key] = group;
             }
 
-            value.Add(item);
+            group.Add(word);
         }
 
-        foreach (var key in dict.Keys)
-        {
-            result.Add(dict[key]);
-        }
-
-        return result;
+        return [.. groups.Values];
     }
 
     private static string SortString(string str)
     {
-        var charArr = str.ToCharArray();
-        Array.Sort(charArr);
-        return new string(charArr);
+        var chars = str.ToCharArray();
+        Array.Sort(chars);
+        return new string(chars);
     }
 
     public static int MinimumCardPickup(int[] cards)
     {
-        // https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/description/
+        // https://leetcode.com/problems/minimum-consecutive-cards-to-pick-up/
+        Dictionary<int, int> lastIndex = [];
         var result = int.MaxValue;
-        Dictionary<int, int> dict = [];
-        // key: item, value: index
 
         for (var i = 0; i < cards.Length; i++)
         {
-            var key = cards[i];
-            if (dict.TryGetValue(key, out var value))
+            if (lastIndex.TryGetValue(cards[i], out var previous))
             {
-                result = Math.Min(i - value + 1, result);
+                result = Math.Min(result, i - previous + 1);
             }
-            dict[key] = i;
+
+            lastIndex[cards[i]] = i;
         }
 
-        return result != int.MaxValue ? result : -1;
+        return result == int.MaxValue ? -1 : result;
     }
 
     public static int EqualPairs(int[][] grid)
     {
         // https://leetcode.com/problems/equal-row-and-column-pairs/
-        var result = 0;
-        var n = grid.Length;
-        Dictionary<string, int> dictRow = [];
-        Dictionary<string, int> dictCol = [];
-        // key: values in row or col
-        // value: number of valid pairs
+        // Count each row's values as a string key, then look every column up among them.
+        Dictionary<string, int> rowCounts = [];
 
-        for (var row = 0; row < n; row++)
+        foreach (var row in grid)
         {
-            var rowValues = "";
-            var colValues = "";
-            for (var col = 0; col < n; col++)
-            {
-                rowValues += $"{grid[row][col]},";
-                colValues += $"{grid[col][row]},";
-            }
-
-            if (!dictRow.TryAdd(rowValues, 1))
-            {
-                dictRow[rowValues] += 1;
-            }
-
-            if (!dictCol.TryAdd(colValues, 1))
-            {
-                dictCol[colValues] += 1;
-            }
+            var key = string.Join(',', row);
+            rowCounts[key] = rowCounts.GetValueOrDefault(key) + 1;
         }
 
-        foreach (var key in dictRow.Keys)
+        var result = 0;
+        for (var col = 0; col < grid.Length; col++)
         {
-            if (dictCol.TryGetValue(key, out var value))
-            {
-                result += dictRow[key] * value;
-            }
+            result += rowCounts.GetValueOrDefault(string.Join(',', grid.Select(row => row[col])));
         }
 
         return result;
@@ -103,19 +75,17 @@ public abstract class Practice
     public static bool CanConstruct(string ransomNote, string magazine)
     {
         // https://leetcode.com/problems/ransom-note/
-        Dictionary<char, int> dict = [];
+        Dictionary<char, int> counts = [];
 
-        foreach (var item in magazine.Where(item => !dict.TryAdd(item, 1)))
+        foreach (var c in magazine)
         {
-            dict[item] += 1;
-            continue;
+            counts[c] = counts.GetValueOrDefault(c) + 1;
         }
 
-        foreach (var item in ransomNote)
+        foreach (var c in ransomNote)
         {
-            if (!dict.ContainsKey(item)) return false;
-            if (dict[item] == 0) return false;
-            dict[item] -= 1;
+            if (counts.GetValueOrDefault(c) == 0) return false;
+            counts[c]--;
         }
 
         return true;
@@ -123,215 +93,182 @@ public abstract class Practice
 
     public static int NumJewelsInStones(string jewels, string stones)
     {
-        // https://leetcode.com/problems/jewels-and-stones/description/
-        HashSet<char> hashSet = [];
-        foreach (var jewel in jewels)
-        {
-            hashSet.Add(jewel);
-        }
-
-        return stones.Count(stone => hashSet.Contains(stone));
+        // https://leetcode.com/problems/jewels-and-stones/
+        HashSet<char> jewelSet = [.. jewels];
+        return stones.Count(jewelSet.Contains);
     }
 
     public static int LengthOfLongestSubstring(string s)
     {
         // https://leetcode.com/problems/longest-substring-without-repeating-characters/
         if (s.Length <= 1) return s.Length;
+
         var result = 0;
-        Dictionary<char, int> dict = [];
-        dict.Add(s[0], 0);
+        Dictionary<char, int> lastIndex = new() { [s[0]] = 0 };
 
         for (var j = 1; j < s.Length; j++)
         {
-            if (!dict.TryGetValue(s[j], out var removeIndex))
+            if (!lastIndex.TryGetValue(s[j], out var removeIndex))
             {
-                removeIndex = j;
-                dict[s[j]] = removeIndex;
+                lastIndex[s[j]] = j;
                 continue;
             }
-            result = Math.Max(dict.Count, result);
+
+            // s[j] repeats: drop every character at or before its previous occurrence.
+            result = Math.Max(result, lastIndex.Count);
             while (removeIndex >= 0)
             {
-                if (dict.TryGetValue(s[removeIndex], out var value) && removeIndex == value) dict.Remove(s[removeIndex]);
+                if (lastIndex.TryGetValue(s[removeIndex], out var index) && index == removeIndex)
+                {
+                    lastIndex.Remove(s[removeIndex]);
+                }
 
                 removeIndex--;
             }
-            dict.Add(s[j], j);
+
+            lastIndex[s[j]] = j;
         }
 
-        return Math.Max(result, dict.Count);
+        return Math.Max(result, lastIndex.Count);
     }
 
-    // ! Exercises
-    // * Contain Duplicate
+    // Exercises
     public static bool ContainsDuplicate(int[] nums)
     {
-        // https://leetcode.com/problems/contains-duplicate/description/
-        HashSet<int> hashSet = [];
+        // https://leetcode.com/problems/contains-duplicate/
+        HashSet<int> seen = [];
 
-        return nums.Any(num => !hashSet.Add(num));
-    }
-    public static string DestCity(IList<IList<string>> paths)
-    {
-        // https://leetcode.com/problems/destination-city/description/
-        Dictionary<string, int> dict = [];
-        HashSet<string> destList = [];
-
-        foreach (var path in paths)
+        foreach (var num in nums)
         {
-            var cityA = path[0];
-            var cityB = path[1];
-
-            if (!dict.TryAdd(cityA, 1))
-            {
-                dict[cityA] += 1;
-            }
-
-            destList.Add(cityB);
-        }
-
-        foreach (var city in destList.Where(city => !dict.ContainsKey(city)))
-        {
-            return city;
-        }
-
-        return "";
-    }
-
-    public static bool IsPathCrossing(string path)
-    {
-        // https://leetcode.com/problems/path-crossing/
-        Dictionary<char, List<int>> table = [];
-        HashSet<string> hashSet = ["0,0"];
-        table.Add('N', [1, 0]);
-        table.Add('E', [0, 1]);
-        table.Add('S', [-1, 0]);
-        table.Add('W', [0, -1]);
-
-        List<int> curr = [0, 0];
-
-        foreach (var point in path.Select(item => table[item]))
-        {
-            curr[0] += point[0];
-            curr[1] += point[1];
-
-            var currPoint = $"{curr[0]},{curr[1]}";
-            if (!hashSet.Add(currPoint)) return true;
+            if (!seen.Add(num)) return true;
         }
 
         return false;
     }
 
-    // * Counting
+    public static string DestCity(IList<IList<string>> paths)
+    {
+        // https://leetcode.com/problems/destination-city/
+        // The destination is the only city that never appears as a starting point.
+        HashSet<string> origins = [.. paths.Select(path => path[0])];
+        return paths.Select(path => path[1]).FirstOrDefault(city => !origins.Contains(city)) ?? "";
+    }
+
+    public static bool IsPathCrossing(string path)
+    {
+        // https://leetcode.com/problems/path-crossing/
+        var position = (X: 0, Y: 0);
+        HashSet<(int X, int Y)> visited = [position];
+
+        foreach (var direction in path)
+        {
+            position = direction switch
+            {
+                'N' => (position.X, position.Y + 1),
+                'S' => (position.X, position.Y - 1),
+                'E' => (position.X + 1, position.Y),
+                _ => (position.X - 1, position.Y), // 'W'
+            };
+
+            if (!visited.Add(position)) return true;
+        }
+
+        return false;
+    }
+
+    // Counting
     public static int SumOfUnique(int[] nums)
     {
         // https://leetcode.com/problems/sum-of-unique-elements/
-        Dictionary<int, int> table = [];
+        Dictionary<int, int> counts = [];
 
         foreach (var num in nums)
         {
-            if (table.TryAdd(num, 1)) continue;
-            table[num] += 1;
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        return table.Keys.Where(key => table[key] == 1).Sum();
+        return counts.Where(entry => entry.Value == 1).Sum(entry => entry.Key);
     }
 
     public static int MaxFrequencyElements(int[] nums)
     {
-        // https://leetcode.com/problems/count-elements-with-maximum-frequency/description/
-        var max = 1;
-        Dictionary<int, int> table = [];
+        // https://leetcode.com/problems/count-elements-with-maximum-frequency/
+        Dictionary<int, int> counts = [];
 
         foreach (var num in nums)
         {
-            if (table.TryAdd(num, 1)) continue;
-            table[num] += 1;
-            max = Math.Max(table[num], max);
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        return table.Keys.Where(key => table[key] == max).Sum(key => max);
+        var max = counts.Values.DefaultIfEmpty(0).Max();
+        return counts.Values.Where(count => count == max).Sum();
     }
 
     public static int FindLucky(int[] arr)
     {
-        // https://leetcode.com/problems/find-lucky-integer-in-an-array/description/
-        Dictionary<int, int> table = [];
+        // https://leetcode.com/problems/find-lucky-integer-in-an-array/
+        Dictionary<int, int> counts = [];
 
         foreach (var num in arr)
         {
-            if (table.TryAdd(num, 1)) continue;
-            table[num] += 1;
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        return table.Keys.Where(key => key == table[key]).Prepend(-1).Max();
+        return counts.Where(entry => entry.Key == entry.Value).Select(entry => entry.Key).DefaultIfEmpty(-1).Max();
     }
 
     public static bool UniqueOccurrences(int[] arr)
     {
-        // https://leetcode.com/problems/unique-number-of-occurrences/description/
-        Dictionary<int, int> table = [];
-        HashSet<int> hashSet = [];
+        // https://leetcode.com/problems/unique-number-of-occurrences/
+        Dictionary<int, int> counts = [];
 
-        foreach (var item in arr)
+        foreach (var num in arr)
         {
-            if (table.TryAdd(item, 1)) continue;
-            table[item] += 1;
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        return table.Keys.All(key => hashSet.Add(table[key]));
+        return counts.Values.Distinct().Count() == counts.Count;
     }
 
     public static string FrequencySort(string s)
     {
-        // https://leetcode.com/problems/sort-characters-by-frequency/description/
-        StringBuilder stringBuilder = new();
-        Dictionary<char, int> table = [];
+        // https://leetcode.com/problems/sort-characters-by-frequency/
+        Dictionary<char, int> counts = [];
 
-        foreach (var c in s.Where(c => !table.TryAdd(c, 1)))
+        foreach (var c in s)
         {
-            table[c] += 1;
+            counts[c] = counts.GetValueOrDefault(c) + 1;
         }
 
-        var sortedTable = table.OrderByDescending(item => item.Value);
-
-        foreach (var entry in sortedTable)
+        StringBuilder result = new(s.Length);
+        foreach (var (c, count) in counts.OrderByDescending(entry => entry.Value))
         {
-            for (var i = 0; i < entry.Value; i++)
-            {
-                stringBuilder.Append(entry.Key);
-            }
+            result.Append(c, count);
         }
 
-        return stringBuilder.ToString();
+        return result.ToString();
     }
 
     public static int MaxSubArrayLength(int[] nums, int k)
     {
-        // https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/description/
+        // https://leetcode.com/problems/length-of-longest-subarray-with-at-most-k-frequency/
         var curr = 1;
         var max = 1;
-        Dictionary<int, int> table = [];
-        table.Add(nums[0], 1);
         var left = 0;
+        Dictionary<int, int> counts = new() { [nums[0]] = 1 };
 
         for (var right = 1; right < nums.Length; right++)
         {
-            curr += 1;
-            if (!table.ContainsKey(nums[right]))
+            curr++;
+            counts[nums[right]] = counts.GetValueOrDefault(nums[right]) + 1;
+
+            while (counts[nums[right]] > k)
             {
-                table[nums[right]] = 1;
-                max = Math.Max(max, curr);
-                continue;
+                counts[nums[left]]--;
+                left++;
+                curr--;
             }
 
-            table[nums[right]] += 1;
-            while (table[nums[right]] > k)
-            {
-                table[nums[left]] -= 1;
-                left++;
-                curr -= 1;
-            }
             max = Math.Max(max, curr);
         }
 
@@ -340,30 +277,33 @@ public abstract class Practice
 
     public static int NumIdenticalPairs(int[] nums)
     {
-        // https://leetcode.com/problems/number-of-good-pairs/description/
+        // https://leetcode.com/problems/number-of-good-pairs/
+        // Each new occurrence pairs with every earlier equal value.
+        Dictionary<int, int> counts = [];
         var result = 0;
-        Dictionary<int, int> dict = [];
 
         foreach (var num in nums)
         {
-            if (dict.TryAdd(num, 1)) continue;
-            result += dict[num];
-            dict[num] += 1;
+            var seenBefore = counts.GetValueOrDefault(num);
+            result += seenBefore;
+            counts[num] = seenBefore + 1;
         }
+
         return result;
     }
 
     public static int NumSubArraysWithSum(int[] nums, int goal)
     {
-        // https://leetcode.com/problems/binary-subarrays-with-sum/description/
-        int result = 0, curr = 0;
-        var dict = new Dictionary<int, int> { { 0, 1 } };
+        // https://leetcode.com/problems/binary-subarrays-with-sum/
+        Dictionary<int, int> prefixCounts = new() { [0] = 1 };
+        var result = 0;
+        var curr = 0;
 
         foreach (var num in nums)
         {
             curr += num;
-            result += dict.GetValueOrDefault(curr - goal, 0);
-            dict[curr] = dict.GetValueOrDefault(curr, 0) + 1;
+            result += prefixCounts.GetValueOrDefault(curr - goal);
+            prefixCounts[curr] = prefixCounts.GetValueOrDefault(curr) + 1;
         }
 
         return result;
@@ -372,29 +312,27 @@ public abstract class Practice
     public static int MaximumUniqueSubArray(int[] nums)
     {
         // https://leetcode.com/problems/maximum-erasure-value/
-        HashSet<int> hashSet = [];
+        HashSet<int> window = [nums[0]];
         var left = 0;
-        var curr = nums[left];
+        var curr = nums[0];
         var max = curr;
-        hashSet.Add(nums[left]);
 
         for (var right = 1; right < nums.Length; right++)
         {
-            if (hashSet.Add(nums[right]))
+            if (!window.Add(nums[right]))
             {
-                curr += nums[right];
-                max = Math.Max(max, curr);
-                continue;
-            }
-            while (true)
-            {
+                // Shrink past the earlier copy of nums[right]; it stays in the window as the new copy.
+                while (nums[left] != nums[right])
+                {
+                    curr -= nums[left];
+                    window.Remove(nums[left]);
+                    left++;
+                }
+
                 curr -= nums[left];
-                hashSet.Remove(nums[left]);
-                if (nums[left] == nums[right]) break;
                 left++;
             }
-            left++;
-            hashSet.Add(nums[right]);
+
             curr += nums[right];
             max = Math.Max(max, curr);
         }
@@ -404,82 +342,79 @@ public abstract class Practice
 
     public static bool CheckInclusion(string s1, string s2)
     {
-        Dictionary<char, int> dict1 = [];
-        StringBuilder stringBuilder = new();
+        // https://leetcode.com/problems/permutation-in-string/
+        // Slide a window of s1.Length over s2 and compare its letter counts with s1's.
+        var target = CountLetters(s1);
+        StringBuilder window = new();
 
-        foreach (var item in s1.Where(item => !dict1.TryAdd(item, 1)))
+        foreach (var c in s2)
         {
-            dict1[item] += 1;
-        }
-
-        foreach (var t in s2)
-        {
-            stringBuilder.Append(t);
-            if (stringBuilder.Length != s1.Length) continue;
-            if (CheckPermutation(dict1, stringBuilder.ToString())) return true;
-            stringBuilder.Remove(0, 1);
+            window.Append(c);
+            if (window.Length != s1.Length) continue;
+            if (HasSameCounts(target, CountLetters(window.ToString()))) return true;
+            window.Remove(0, 1);
         }
 
         return false;
     }
 
-    private static bool CheckPermutation(Dictionary<char, int> dict, string s)
+    private static Dictionary<char, int> CountLetters(string s)
     {
-        Dictionary<char, int> curr = [];
-        foreach (var item in s.Where(item => !curr.TryAdd(item, 1)))
+        Dictionary<char, int> counts = [];
+
+        foreach (var c in s)
         {
-            curr[item] += 1;
+            counts[c] = counts.GetValueOrDefault(c) + 1;
         }
 
-        foreach (var key in dict.Keys)
-        {
-            if (!curr.TryGetValue(key, out int value)) return false;
-            if (value != dict[key]) return false;
-        }
-
-        return true;
+        return counts;
     }
 
-    // * General
+    private static bool HasSameCounts(Dictionary<char, int> expected, Dictionary<char, int> actual) =>
+        expected.All(entry => actual.GetValueOrDefault(entry.Key) == entry.Value);
+
+    // General
     public static bool IsIsomorphic(string s, string t)
     {
-        // https://leetcode.com/problems/isomorphic-strings/description/
-        Dictionary<char, char> dict = [];
-        HashSet<char> hashSet = [];
-        StringBuilder stringBuilder = new();
+        // https://leetcode.com/problems/isomorphic-strings/
+        Dictionary<char, char> mapping = [];
+        HashSet<char> used = [];
+        StringBuilder mapped = new();
 
         for (var i = 0; i < s.Length; i++)
         {
-            if (!dict.TryGetValue(s[i], out char value))
+            if (!mapping.TryGetValue(s[i], out var value))
             {
-                if (!hashSet.Add(t[i])) return false;
+                if (!used.Add(t[i])) return false;
                 value = t[i];
-                dict[s[i]] = value;
+                mapping[s[i]] = value;
             }
-            stringBuilder.Append(value);
+
+            mapped.Append(value);
         }
 
-        return stringBuilder.ToString() == t;
+        return mapped.ToString() == t;
     }
 
     public static bool WordPattern(string pattern, string s)
     {
-        // https://leetcode.com/problems/word-pattern/description/
-        List<string> words = [.. s.Split(" ")];
-        Dictionary<char, string> dict = [];
-        HashSet<string> hashSet = [];
+        // https://leetcode.com/problems/word-pattern/
+        var words = s.Split(' ');
+        if (pattern.Length != words.Length) return false;
 
-        if (pattern.Length != words.Count) return false;
+        Dictionary<char, string> mapping = [];
+        HashSet<string> used = [];
 
-        for (var i = 0; i < words.Count; i++)
+        for (var i = 0; i < words.Length; i++)
         {
-            if (!dict.TryGetValue(pattern[i], out string? value))
+            if (!mapping.TryGetValue(pattern[i], out var word))
             {
-                if (!hashSet.Add(words[i])) return false;
-                value = words[i];
-                dict[pattern[i]] = value;
+                if (!used.Add(words[i])) return false;
+                word = words[i];
+                mapping[pattern[i]] = word;
             }
-            if (value != words[i]) return false;
+
+            if (word != words[i]) return false;
         }
 
         return true;
@@ -487,131 +422,66 @@ public abstract class Practice
 
     public static string CustomSortString(string order, string s)
     {
-        // https://leetcode.com/problems/custom-sort-string/description/
-        StringBuilder stringBuilder = new();
+        // https://leetcode.com/problems/custom-sort-string/
+        HashSet<char> ordered = [.. order];
+        Dictionary<char, int> counts = []; // occurrences of the ordered characters in s
+        StringBuilder others = new();      // characters not mentioned in order keep their relative order
 
-        // *Store order or character
-        Dictionary<char, int> dict1 = [];
-        // *Store occurrences for each character in target string
-        Dictionary<char, int> dict2 = [];
-        List<char> otherCharacter = [];
-
-        for (var i = 0; i < order.Length; i++)
+        foreach (var c in s)
         {
-            dict1[order[i]] = i;
+            if (ordered.Contains(c)) counts[c] = counts.GetValueOrDefault(c) + 1;
+            else others.Append(c);
         }
 
-        foreach (var target in s)
+        StringBuilder result = new(s.Length);
+        foreach (var c in order)
         {
-            if (!dict1.ContainsKey(target))
-            {
-                otherCharacter.Add(target);
-                continue;
-            }
-
-            if (dict2.TryAdd(target, 1)) continue;
-            dict2[target] += 1;
+            result.Append(c, counts.GetValueOrDefault(c));
         }
 
-        foreach (var orderItem in order)
-        {
-            if (!dict2.TryGetValue(orderItem, out var count)) continue;
-
-            while (count != 0)
-            {
-                stringBuilder.Append(orderItem);
-                count--;
-            }
-        }
-
-        foreach (var item in otherCharacter)
-        {
-            stringBuilder.Append(item);
-        }
-
-        return stringBuilder.ToString();
+        return result.Append(others).ToString();
     }
 
     public static bool CloseStrings(string word1, string word2)
     {
         // https://leetcode.com/problems/determine-if-two-strings-are-close/
-        var n = word1.Length;
-        if (n != word2.Length) return false;
+        // Close <=> both words use the same set of letters with the same multiset of letter counts.
+        if (word1.Length != word2.Length) return false;
 
-        Dictionary<char, int> dict1 = [];
-        Dictionary<char, int> dict2 = [];
+        Dictionary<char, int> counts1 = [];
+        Dictionary<char, int> counts2 = [];
 
-        for (var i = 0; i < n; i++)
+        for (var i = 0; i < word1.Length; i++)
         {
-            if (dict1.ContainsKey(word1[i]))
-            {
-                dict1[word1[i]] += 1;
-            }
-            else
-            {
-                dict1[word1[i]] = 1;
-            }
-            if (dict2.ContainsKey(word2[i]))
-            {
-                dict2[word2[i]] += 1;
-            }
-            else
-            {
-                dict2[word2[i]] = 1;
-            }
+            counts1[word1[i]] = counts1.GetValueOrDefault(word1[i]) + 1;
+            counts2[word2[i]] = counts2.GetValueOrDefault(word2[i]) + 1;
         }
 
-        List<int> list2 = [.. dict2.Values];
-
-        foreach (var key1 in dict1.Keys)
+        List<int> unmatchedCounts = [.. counts2.Values];
+        foreach (var (letter, count) in counts1)
         {
-            if (!dict2.ContainsKey(key1)) return false;
-            var flag = false;
-
-            for (var i = 0; i < list2.Count; i++)
-            {
-                if (list2[i] != dict1[key1]) continue;
-                flag = true;
-                list2.Remove(list2[i]);
-                break;
-            }
-
-            if (!flag) return false;
+            if (!counts2.ContainsKey(letter) || !unmatchedCounts.Remove(count)) return false;
         }
 
         return true;
     }
 
-    public static bool CloseStrings2(string word1, string word2)
+    // Same idea as CloseStrings with fixed-size count arrays (lowercase letters only), compared after sorting.
+    public static bool CloseStringsWithCountArrays(string word1, string word2)
     {
-        // https://leetcode.com/problems/determine-if-two-strings-are-close/
-        var n = word1.Length;
-        if (n != word2.Length) return false;
+        if (word1.Length != word2.Length) return false;
 
         var count1 = new int[26];
         var count2 = new int[26];
-        HashSet<char> set1 = [];
-        HashSet<char> set2 = [];
 
-        for (var i = 0; i < n; i++)
-        {
-            count1[word1[i] - 'a']++;
-            set1.Add(word1[i]);
-        }
+        foreach (var c in word1) count1[c - 'a']++;
+        foreach (var c in word2) count2[c - 'a']++;
 
-        for (var i = 0; i < n; i++)
-        {
-            count2[word2[i] - 'a']++;
-            set2.Add(word2[i]);
-        }
+        HashSet<char> letters1 = [.. word1];
+        if (!letters1.SetEquals(word2)) return false;
 
         Array.Sort(count1);
         Array.Sort(count2);
-
-        return set1.SetEquals(set2) && ArraysEqual(count1, count2);
-    }
-    private static bool ArraysEqual(int[] arr1, int[] arr2)
-    {
-        return !arr1.Where((t, i) => t != arr2[i]).Any();
+        return count1.SequenceEqual(count2);
     }
 }

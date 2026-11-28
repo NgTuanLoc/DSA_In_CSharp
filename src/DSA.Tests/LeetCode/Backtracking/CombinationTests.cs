@@ -11,7 +11,7 @@ public class CombinationTests
     [Fact]
     public void Combine_FourChooseTwo_ReturnsSixCombinations()
     {
-        var result = Combination_Solution.Combine(4, 2);
+        var result = Generation.Combine(4, 2);
 
         Assert.Equal(6, result.Count);
         Assert.Contains(result, c => c.SequenceEqual(new[] { 1, 2 }));
@@ -31,7 +31,7 @@ public class CombinationTests
     [InlineData(5, 5)]
     public void Combine_KEqualsOne_ReturnsNSingletons(int n, int expected)
     {
-        var result = Combination_Solution.Combine(n, 1);
+        var result = Generation.Combine(n, 1);
 
         Assert.Equal(expected, result.Count);
         Assert.All(result, c => Assert.Single(c));
@@ -43,7 +43,7 @@ public class CombinationTests
     [Fact]
     public void Combine_KEqualsN_ReturnsSingleFullCombination()
     {
-        var result = Combination_Solution.Combine(4, 4);
+        var result = Generation.Combine(4, 4);
 
         Assert.Single(result);
         Assert.Equal(new[] { 1, 2, 3, 4 }, result[0]);
@@ -55,7 +55,7 @@ public class CombinationTests
     [Fact]
     public void Combine_FiveChooseThree_ReturnsTenCombinations()
     {
-        var result = Combination_Solution.Combine(5, 3);
+        var result = Generation.Combine(5, 3);
 
         Assert.Equal(10, result.Count);
         Assert.All(result, c => Assert.Equal(3, c.Count));
@@ -67,7 +67,7 @@ public class CombinationTests
     [Fact]
     public void Combine_AllResults_AreStrictlyAscending()
     {
-        var result = Combination_Solution.Combine(5, 3);
+        var result = Generation.Combine(5, 3);
 
         Assert.All(result, c =>
         {

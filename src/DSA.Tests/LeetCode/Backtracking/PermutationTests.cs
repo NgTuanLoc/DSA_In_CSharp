@@ -11,7 +11,7 @@ public class PermutationTests
     [Fact]
     public void Permute_ThreeElements_ReturnsSixPermutations()
     {
-        var result = Permutation_Solution.Permute([1, 2, 3]);
+        var result = Generation.Permute([1, 2, 3]);
 
         Assert.Equal(6, result.Count);
         Assert.Contains(result, p => p.SequenceEqual(new[] { 1, 2, 3 }));
@@ -28,7 +28,7 @@ public class PermutationTests
     [Fact]
     public void Permute_SingleElement_ReturnsOnePermutation()
     {
-        var result = Permutation_Solution.Permute([42]);
+        var result = Generation.Permute([42]);
 
         Assert.Single(result);
         Assert.Equal(new[] { 42 }, result[0]);
@@ -40,7 +40,7 @@ public class PermutationTests
     [Fact]
     public void Permute_TwoElements_ReturnsTwoPermutations()
     {
-        var result = Permutation_Solution.Permute([0, 1]);
+        var result = Generation.Permute([0, 1]);
 
         Assert.Equal(2, result.Count);
         Assert.Contains(result, p => p.SequenceEqual(new[] { 0, 1 }));
@@ -53,7 +53,7 @@ public class PermutationTests
     [Fact]
     public void Permute_FourElements_ReturnsTwentyFourPermutations()
     {
-        var result = Permutation_Solution.Permute([1, 2, 3, 4]);
+        var result = Generation.Permute([1, 2, 3, 4]);
 
         Assert.Equal(24, result.Count);
         Assert.Equal(24, result.Select(p => string.Join(",", p)).Distinct().Count());
@@ -67,7 +67,7 @@ public class PermutationTests
     {
         var input = new[] { 5, 6, 7 };
 
-        var result = Permutation_Solution.Permute(input);
+        var result = Generation.Permute(input);
 
         Assert.All(result, p =>
         {

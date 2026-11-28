@@ -1,4 +1,4 @@
-namespace DSA_In_CSharp.LeetCode.LinkedList;
+namespace DSA.LeetCode.LinkedList;
 
 public static class ReversingLinkedList
 {
@@ -9,84 +9,77 @@ public static class ReversingLinkedList
 
         while (current != null)
         {
-            ListNode? nextTemp = current.Next;  // Save next node
-            current.Next = prev;               // Reverse the link
-            prev = current;                    // Move prev forward
-            current = nextTemp;                // Move current forward
+            var next = current.Next; // save the rest of the list
+            current.Next = prev;     // reverse the link
+            prev = current;          // move prev forward
+            current = next;          // move current forward
         }
 
-        return prev;  // prev is the new head
+        return prev; // prev is the new head
     }
 
-    // https://leetcode.com/problems /swap-nodes-in-pairs/
+    // https://leetcode.com/problems/swap-nodes-in-pairs/
     public static ListNode? SwapPairs(ListNode? head)
     {
-        if (head == null || head.Next == null) return head;
-        var dummy = head.Next;
+        if (head?.Next == null) return head;
+
+        var newHead = head.Next;
         ListNode? prev = null;
 
-        while (head != null && head.Next != null)
+        while (head?.Next != null)
         {
             prev?.Next = head.Next;
             prev = head;
-            var nextNode = head.Next.Next;
+
+            var next = head.Next.Next;
             head.Next.Next = head;
-            head.Next = nextNode;
-            head = nextNode;
+            head.Next = next;
+            head = next;
         }
 
-        return dummy;
+        return newHead;
     }
+
     // https://leetcode.com/problems/reverse-linked-list-ii/
     public static ListNode ReverseBetween(ListNode head, int left, int right)
     {
         if (left == right) return head;
 
-        var dummy = new ListNode(0)
-        {
-            Next = head
-        };
+        var dummy = new ListNode(0) { Next = head };
         var prev = dummy;
 
-        for (int i = 1; i < left; i++)
+        for (var i = 1; i < left; i++)
         {
-            prev = prev!.Next;
+            prev = prev.Next!;
         }
 
-        var curr = prev!.Next;
-        for (int i = left; i < right; i++)
+        // Repeatedly move the node after curr to the front of the sub-list.
+        var curr = prev.Next!;
+        for (var i = left; i < right; i++)
         {
-            var nextNode = curr!.Next;
-            curr.Next = nextNode!.Next;
-            nextNode.Next = prev.Next;
-            prev.Next = nextNode;
+            var next = curr.Next!;
+            curr.Next = next.Next;
+            next.Next = prev.Next;
+            prev.Next = next;
         }
 
-        return dummy.Next;
+        return dummy.Next!;
     }
 
-    // https://leetcode.com/problems/palindrome-linked-list/description/
+    // https://leetcode.com/problems/palindrome-linked-list/
     public static bool IsPalindrome(ListNode head)
     {
-        ListNode? prev = null;
-        var curr = head;
-
-        while (curr != null)
+        // Build a reversed copy, then compare it with the original node by node.
+        ListNode? reversed = null;
+        for (var node = head; node != null; node = node.Next)
         {
-            var next = curr.Next;
-            var newNode = new ListNode(curr.Value)
-            {
-                Next = prev
-            };
-            prev = newNode;
-            curr = next;
+            reversed = new ListNode(node.Value) { Next = reversed };
         }
 
-        while (head != null)
+        for (var node = head; node != null; node = node.Next)
         {
-            if (head.Value != prev?.Value) return false;
-            head = head.Next!;
-            prev = prev.Next;
+            if (node.Value != reversed!.Value) return false;
+            reversed = reversed.Next;
         }
 
         return true;
@@ -101,42 +94,35 @@ public static class ReversingLinkedList
 
         while (prev.Next != null)
         {
-            // Count actual nodes in current group (may be less than groupLength for last group)
-            var curr = prev.Next;
+            // The last group may be shorter than groupLength.
             var actualLength = 0;
-            var temp = curr;
-
-            while (temp != null && actualLength < groupLength)
+            for (var node = prev.Next; node != null && actualLength < groupLength; node = node.Next)
             {
                 actualLength++;
-                temp = temp.Next;
             }
 
-            // Reverse if group has even length
             if (actualLength % 2 == 0)
             {
-                // Reverse the group
                 var groupPrev = prev.Next;
-                var groupCurr = groupPrev!.Next;
+                var groupCurr = groupPrev.Next;
 
-                for (int i = 1; i < actualLength; i++)
+                for (var i = 1; i < actualLength; i++)
                 {
-                    var nextNode = groupCurr!.Next;
+                    var next = groupCurr!.Next;
                     groupCurr.Next = groupPrev;
                     groupPrev = groupCurr;
-                    groupCurr = nextNode;
+                    groupCurr = next;
                 }
 
-                // Reconnect with the rest of the list
+                // Reconnect the reversed group with the rest of the list.
                 var tail = prev.Next;
                 prev.Next = groupPrev;
-                tail!.Next = groupCurr;
+                tail.Next = groupCurr;
                 prev = tail;
             }
             else
             {
-                // Skip odd-length group
-                for (int i = 0; i < actualLength; i++)
+                for (var i = 0; i < actualLength; i++)
                 {
                     prev = prev.Next!;
                 }
@@ -151,19 +137,19 @@ public static class ReversingLinkedList
     // https://leetcode.com/problems/maximum-twin-sum-of-a-linked-list/
     public static int PairSum(ListNode head)
     {
-        // Find middle using fast and slow pointers
+        // Find the middle with fast and slow pointers.
         var slow = head;
         var fast = head;
 
-        while (fast != null && fast.Next != null)
+        while (fast?.Next != null)
         {
             slow = slow.Next!;
             fast = fast.Next.Next;
         }
 
-        // Reverse second half in-place
+        // Reverse the second half in place.
         ListNode? prev = null;
-        var curr = slow;
+        ListNode? curr = slow;
 
         while (curr != null)
         {
@@ -173,16 +159,14 @@ public static class ReversingLinkedList
             curr = next;
         }
 
-        // Calculate max twin sum
+        // Walk both halves together; twins meet at the same step.
         var max = 0;
         var firstHalf = head;
-        var secondHalf = prev;
 
-        while (secondHalf != null)
+        for (var secondHalf = prev; secondHalf != null; secondHalf = secondHalf.Next)
         {
-            max = Math.Max(max, firstHalf!.Value + secondHalf.Value);
-            firstHalf = firstHalf.Next;
-            secondHalf = secondHalf.Next;
+            max = Math.Max(max, firstHalf.Value + secondHalf.Value);
+            firstHalf = firstHalf.Next!;
         }
 
         return max;
@@ -191,65 +175,49 @@ public static class ReversingLinkedList
     // https://leetcode.com/problems/remove-linked-list-elements/
     public static ListNode? RemoveElements(ListNode? head, int val)
     {
-        if (head == null) return null;
-        ListNode? prev = null;
-        var curr = head;
+        var dummy = new ListNode(0) { Next = head };
+        var prev = dummy;
 
-        while (curr != null && head != null)
+        while (prev.Next != null)
         {
-            if (curr.Value == val)
-            {
-                if (prev == null)
-                {
-                    head = head.Next!;
-                }
-                else
-                {
-                    prev.Next = curr.Next;
-                }
-            }
-            else
-            {
-                prev = curr;
-            }
-            curr = curr.Next;
+            if (prev.Next.Value == val) prev.Next = prev.Next.Next;
+            else prev = prev.Next;
         }
 
-        return head;
+        return dummy.Next;
     }
 
     // https://leetcode.com/problems/convert-binary-number-in-a-linked-list-to-integer/
     public static int GetDecimalValue(ListNode head)
     {
-        int sum = 0;
+        var sum = 0;
 
-        while (head != null)
+        for (var node = head; node != null; node = node.Next)
         {
-            sum *= 2;
-            sum += head.Value;
-            head = head.Next!;
+            sum = sum * 2 + node.Value;
         }
+
         return sum;
     }
 
-    // https://leetcode.com/problems/odd-even-linked-list/description/
+    // https://leetcode.com/problems/odd-even-linked-list/
     public static ListNode? OddEvenList(ListNode head)
     {
-        if (head == null || head.Next == null) return head;
+        if (head?.Next == null) return head;
 
-        var oddNode = head;
-        var evenNode = head.Next;
-        var evenHead = evenNode;
+        var odd = head;
+        var even = head.Next;
+        var evenHead = even;
 
-        while (oddNode != null && oddNode.Next != null && evenNode?.Next != null)
+        while (even?.Next != null)
         {
-            oddNode?.Next = evenNode?.Next;
-            oddNode = evenNode?.Next;
-            evenNode?.Next = oddNode?.Next;
-            evenNode = oddNode?.Next;
+            odd.Next = even.Next;
+            odd = odd.Next;
+            even.Next = odd.Next;
+            even = even.Next;
         }
-        oddNode!.Next = evenHead;
 
+        odd.Next = evenHead;
         return head;
     }
 }

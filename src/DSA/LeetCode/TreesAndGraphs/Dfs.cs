@@ -1,195 +1,170 @@
-﻿namespace DSA.LeetCode.TreesAndGraphs;
-// !DFS
-public class TreeNode(int val = 0, TreeNode? left = null, TreeNode? right = null)
-{
-    public readonly int Val = val;
-    public TreeNode? Left = left;
-    public TreeNode? Right = right;
-}
+namespace DSA.LeetCode.TreesAndGraphs;
 
-public class Pair<T>(TreeNode node, T value)
+// Depth-first search on binary trees: go as deep as possible before backtracking.
+// Recursive solutions use the call stack; the *Iterative variants use an explicit Stack of (node, state) tuples.
+public static class Dfs
 {
-    // Some value needs to be saved for next layer verification
-    public readonly T Value = value;
-    public readonly TreeNode Node = node;
-
-    // Keep track the value that need to compare for each iteration layer
-}
-
-public class BinaryTreeDeptFirstSearch
-{
-    public static void DFS_PreOrder(TreeNode? node)
+    // Pre-order: node, then left subtree, then right subtree.
+    public static List<int> PreOrder(TreeNode? root)
     {
-        if (node == null) return;
-        Console.WriteLine(node.Val);
-        DFS_PreOrder(node.Left);
-        DFS_PreOrder(node.Right);
+        List<int> values = [];
+        Visit(root);
+        return values;
+
+        void Visit(TreeNode? node)
+        {
+            if (node == null) return;
+            values.Add(node.Val);
+            Visit(node.Left);
+            Visit(node.Right);
+        }
     }
 
-    public static void DFS_InOrder(TreeNode? node)
+    // In-order: left subtree, then node, then right subtree (sorted order for a BST).
+    public static List<int> InOrder(TreeNode? root)
     {
-        if (node == null) return;
-        DFS_InOrder(node.Left);
-        Console.WriteLine(node.Val);
-        DFS_InOrder(node.Right);
-    }
-    public static void DFS_PostOrder(TreeNode? node)
-    {
-        if (node == null) return;
-        DFS_PostOrder(node.Left);
-        DFS_PostOrder(node.Right);
-        Console.WriteLine(node.Val);
+        List<int> values = [];
+        Visit(root);
+        return values;
+
+        void Visit(TreeNode? node)
+        {
+            if (node == null) return;
+            Visit(node.Left);
+            values.Add(node.Val);
+            Visit(node.Right);
+        }
     }
 
+    // Post-order: left subtree, then right subtree, then node.
+    public static List<int> PostOrder(TreeNode? root)
+    {
+        List<int> values = [];
+        Visit(root);
+        return values;
+
+        void Visit(TreeNode? node)
+        {
+            if (node == null) return;
+            Visit(node.Left);
+            Visit(node.Right);
+            values.Add(node.Val);
+        }
+    }
+
+    // https://leetcode.com/problems/maximum-depth-of-binary-tree/
     public static int MaxDepth(TreeNode? root)
     {
-        // https://leetcode.com/problems/maximum-depth-of-binary-tree/
         if (root == null) return 0;
 
-        var leftValue = MaxDepth(root.Left);
-        var rightValue = MaxDepth(root.Right);
-        return 1 + Math.Max(leftValue, rightValue);
+        return 1 + Math.Max(MaxDepth(root.Left), MaxDepth(root.Right));
     }
 
-    public static int MaxDepth_Iteration(TreeNode node)
+    public static int MaxDepthIterative(TreeNode root)
     {
-        // The "value" in Pair class now is the depth
-        Pair<int> pair = new(node, 1);
-        Stack<Pair<int>> stack = [];
-        stack.Push(pair);
-        var maxLength = 0;
+        Stack<(TreeNode Node, int Depth)> stack = [];
+        stack.Push((root, 1));
+        var maxDepth = 0;
 
         while (stack.Count != 0)
         {
-            var currPair = stack.Pop();
-            maxLength = Math.Max(maxLength, currPair.Value);
-            if (currPair.Node.Right != null)
-            {
-                Pair<int> right = new(currPair.Node.Right, currPair.Value + 1);
-                stack.Push(right);
-            }
+            var (node, depth) = stack.Pop();
+            maxDepth = Math.Max(maxDepth, depth);
 
-            if (currPair.Node.Left == null) continue;
-            Pair<int> left = new(currPair.Node.Left, currPair.Value + 1);
-            stack.Push(left);
+            if (node.Right != null) stack.Push((node.Right, depth + 1));
+            if (node.Left != null) stack.Push((node.Left, depth + 1));
         }
-        return maxLength;
+
+        return maxDepth;
     }
 
+    // https://leetcode.com/problems/path-sum/
     public static bool HasPathSum(TreeNode? root, int targetSum)
     {
-        // https://leetcode.com/problems/path-sum/description/
         if (root == null) return false;
 
-        var curr = targetSum - root.Val;
-        if (root.Left == null && root.Right == null) return curr == 0;
+        var remaining = targetSum - root.Val;
+        if (root.Left == null && root.Right == null) return remaining == 0;
 
-        var left = HasPathSum(root.Left, curr);
-        var right = HasPathSum(root.Right, curr);
-        return left || right;
+        return HasPathSum(root.Left, remaining) || HasPathSum(root.Right, remaining);
     }
 
-    public static bool HasPathSum_Iteration(TreeNode root, int targetSum)
+    public static bool HasPathSumIterative(TreeNode root, int targetSum)
     {
-        // https://leetcode.com/problems/path-sum/description/
-        Pair<int> pair = new(root, root.Val);
-        Stack<Pair<int>> stack = [];
-        stack.Push(pair);
+        // Sum = the path sum from the root down to (and including) Node.
+        Stack<(TreeNode Node, int Sum)> stack = [];
+        stack.Push((root, root.Val));
 
         while (stack.Count != 0)
         {
-            var currPair = stack.Pop();
-            if (currPair.Node.Left == null && currPair.Node.Right == null && currPair.Value + currPair.Node.Val == targetSum) return true;
+            var (node, sum) = stack.Pop();
+            if (node.Left == null && node.Right == null && sum == targetSum) return true;
 
-            if (currPair.Node.Left != null)
-            {
-                stack.Push(new Pair<int>(currPair.Node.Left, currPair.Value + currPair.Node.Val));
-            }
-            if (currPair.Node.Right != null)
-            {
-                stack.Push(new Pair<int>(currPair.Node.Right, currPair.Value + currPair.Node.Val));
-            }
+            if (node.Left != null) stack.Push((node.Left, sum + node.Left.Val));
+            if (node.Right != null) stack.Push((node.Right, sum + node.Right.Val));
         }
 
         return false;
     }
 
-    public static int GoodNodes(TreeNode root)
+    // https://leetcode.com/problems/count-good-nodes-in-binary-tree/
+    // A node is good when no node on the path from the root to it has a greater value.
+    public static int GoodNodes(TreeNode root) => CountGoodNodes(root, int.MinValue);
+
+    private static int CountGoodNodes(TreeNode? node, int maxSoFar)
     {
-        // https://leetcode.com/problems/count-good-nodes-in-binary-tree/description/
-        return DFS_GoodNodes(root, int.MinValue);
+        if (node == null) return 0;
+
+        var max = Math.Max(maxSoFar, node.Val);
+        var good = node.Val >= maxSoFar ? 1 : 0;
+        return good + CountGoodNodes(node.Left, max) + CountGoodNodes(node.Right, max);
     }
 
-    private static int DFS_GoodNodes(TreeNode? root, int maxSoFar)
+    public static int GoodNodesIterative(TreeNode root)
     {
-        if (root == null) return 0;
-
-        var left = DFS_GoodNodes(root.Left, Math.Max(maxSoFar, root.Val));
-        var right = DFS_GoodNodes(root.Right, Math.Max(maxSoFar, root.Val));
-
-        var result = left + right;
-
-        if (root.Val >= maxSoFar) result += 1;
-
-        return result;
-    }
-
-    public static int GoodNodes_Iteration(TreeNode root)
-    {
-        // The "value" in Pair class now is the maxSoFar
-        Stack<Pair<int>> stack = [];
+        Stack<(TreeNode Node, int MaxSoFar)> stack = [];
+        stack.Push((root, int.MinValue));
         var count = 0;
-        Pair<int> pair = new(root, int.MinValue);
-        stack.Push(pair);
 
         while (stack.Count != 0)
         {
-            var currPair = stack.Pop();
-            int maxSoFar = currPair.Value;
+            var (node, maxSoFar) = stack.Pop();
+            if (node.Val >= maxSoFar) count++;
 
-            if (currPair.Node.Val >= maxSoFar) count++;
-
-            if (currPair.Node.Left != null)
-            {
-                stack.Push(new Pair<int>(currPair.Node.Left, Math.Max(maxSoFar, currPair.Node.Val)));
-            }
-            if (currPair.Node.Right != null)
-            {
-                stack.Push(new Pair<int>(currPair.Node.Right, Math.Max(maxSoFar, currPair.Node.Val)));
-            }
+            var max = Math.Max(maxSoFar, node.Val);
+            if (node.Left != null) stack.Push((node.Left, max));
+            if (node.Right != null) stack.Push((node.Right, max));
         }
 
         return count;
     }
 
+    // https://leetcode.com/problems/same-tree/
     public static bool IsSameTree(TreeNode? p, TreeNode? q)
     {
-        // https://leetcode.com/problems/same-tree/description/
         if (p == null && q == null) return true;
         if (p == null || q == null) return false;
 
-        var left = IsSameTree(p.Left, q.Left);
-        var right = IsSameTree(p.Right, q.Right);
-
-        return left && right && p.Val == q.Val;
+        return p.Val == q.Val && IsSameTree(p.Left, q.Left) && IsSameTree(p.Right, q.Right);
     }
 
+    // https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/
     public static TreeNode? LowestCommonAncestor(TreeNode? root, TreeNode p, TreeNode q)
     {
-        // https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/description/
         if (root == null) return null;
         if (root == p || root == q) return root;
 
         var left = LowestCommonAncestor(root.Left, p, q);
         var right = LowestCommonAncestor(root.Right, p, q);
 
+        // p and q were found on different sides, so root is where their paths split.
         if (left != null && right != null) return root;
         return left ?? right;
     }
 
+    // https://leetcode.com/problems/minimum-depth-of-binary-tree/
     public static int MinDepth(TreeNode? root)
     {
-        // https://leetcode.com/problems/minimum-depth-of-binary-tree/description/
         if (root == null) return 0;
         if (root.Left == null && root.Right == null) return 1;
         if (root.Right == null) return MinDepth(root.Left) + 1;
@@ -198,76 +173,65 @@ public class BinaryTreeDeptFirstSearch
         return Math.Min(MinDepth(root.Left), MinDepth(root.Right)) + 1;
     }
 
-    public static int MaxAncestorDiff(TreeNode root)
+    // https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/
+    public static int MaxAncestorDiff(TreeNode root) => MaxAncestorDiff(root, root.Val, root.Val);
+
+    private static int MaxAncestorDiff(TreeNode? node, int minAncestor, int maxAncestor)
     {
-        // https://leetcode.com/problems/maximum-difference-between-node-and-ancestor/
-        return FindMaxAncestorDiff(root, root.Val, root.Val);
+        if (node == null) return 0;
+
+        var diff = Math.Max(Math.Abs(node.Val - minAncestor), Math.Abs(node.Val - maxAncestor));
+        var min = Math.Min(minAncestor, node.Val);
+        var max = Math.Max(maxAncestor, node.Val);
+
+        return Math.Max(diff, Math.Max(MaxAncestorDiff(node.Left, min, max), MaxAncestorDiff(node.Right, min, max)));
     }
 
-    private static int FindMaxAncestorDiff(TreeNode? root, int minAncestor, int maxAncestor)
+    // https://leetcode.com/problems/diameter-of-binary-tree/
+    public static int DiameterOfBinaryTree(TreeNode? root)
     {
-        if (root == null) return 0;
+        var diameter = 0;
+        Height(root);
+        return diameter;
 
-        var currDiff = Math.Max(Math.Abs(root.Val - minAncestor), Math.Abs(root.Val - maxAncestor));
-        var currMinAncestor = Math.Min(minAncestor, root.Val);
-        var currMaxAncestor = Math.Max(maxAncestor, root.Val);
+        // The longest path through a node is its left height + right height.
+        int Height(TreeNode? node)
+        {
+            if (node == null) return 0;
 
-        var leftDiff = FindMaxAncestorDiff(root.Left, currMinAncestor, currMaxAncestor);
-        var rightDiff = FindMaxAncestorDiff(root.Right, currMinAncestor, currMaxAncestor);
+            var left = Height(node.Left);
+            var right = Height(node.Right);
+            diameter = Math.Max(diameter, left + right);
 
-        return Math.Max(currDiff, Math.Max(leftDiff, rightDiff));
+            return 1 + Math.Max(left, right);
+        }
     }
 
-    private int _diameter;
-    public int DiameterOfBinaryTree(TreeNode? root)
-    {
-        // https://leetcode.com/problems/diameter-of-binary-tree/description/
-        _diameter = 0;
-        FindDiameterOfBinaryTree(root);
-        return _diameter;
-    }
+    // https://leetcode.com/problems/balanced-binary-tree/
+    public static bool IsBalanced(TreeNode? root) => BalancedHeight(root) != -1;
 
-    private int FindDiameterOfBinaryTree(TreeNode? root)
-    {
-        // https://leetcode.com/problems/diameter-of-binary-tree/description/
-        if (root == null) return 0;
-
-        var leftPath = FindDiameterOfBinaryTree(root.Left);
-        var rightPath = FindDiameterOfBinaryTree(root.Right);
-
-        _diameter = Math.Max(_diameter, leftPath + rightPath);
-
-        return Math.Max(leftPath, rightPath) + 1;
-    }
-
-    public static bool IsBalance(TreeNode? root)
-    {
-        // https://leetcode.com/problems/balanced-binary-tree/description/
-        return GetMaxHeight(root) != -1;
-    }
-
-    private static int GetMaxHeight(TreeNode? node)
+    // Height of the subtree, or -1 as soon as any subtree turns out unbalanced.
+    private static int BalancedHeight(TreeNode? node)
     {
         if (node is null) return 0;
 
-        var left = GetMaxHeight(node.Left);
-        var right = GetMaxHeight(node.Right);
+        var left = BalancedHeight(node.Left);
+        var right = BalancedHeight(node.Right);
 
         if (left == -1 || right == -1) return -1;
-
         if (Math.Abs(left - right) > 1) return -1;
 
         return 1 + Math.Max(left, right);
     }
 
+    // https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/
     public static TreeNode? BuildTree(int[] preorder, int[] inorder)
     {
-        // https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/
         // Preorder gives the root first; inorder tells where that root splits left/right.
         Dictionary<int, int> inorderIndexDict = [];
-        int preorderIndex = 0;
+        var preorderIndex = 0;
 
-        for (int i = 0; i < inorder.Length; i++)
+        for (var i = 0; i < inorder.Length; i++)
         {
             inorderIndexDict.Add(inorder[i], i);
         }
@@ -281,12 +245,12 @@ public class BinaryTreeDeptFirstSearch
     {
         if (left > right) return null;
 
-        int val = preorder[preorderIndex];
+        var val = preorder[preorderIndex];
         var node = new TreeNode(val);
 
         preorderIndex++;
 
-        int inorderIndex = inorderIndexDict[val];
+        var inorderIndex = inorderIndexDict[val];
 
         // Left subtree must be built first: preorder visits all of it before the right subtree.
         node.Left = BuildSubTree(left, inorderIndex - 1, preorder, inorderIndexDict, ref preorderIndex);

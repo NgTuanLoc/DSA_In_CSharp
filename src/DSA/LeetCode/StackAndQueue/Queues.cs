@@ -1,46 +1,38 @@
-
 namespace DSA.LeetCode.StackAndQueue;
 
-public static class Queues
+// https://leetcode.com/problems/number-of-recent-calls/
+public class RecentCounter
 {
-    // https://leetcode.com/problems/number-of-recent-calls/description/
-    public class RecentCounter
+    private readonly Queue<int> _requests = new();
+
+    // Returns how many requests happened in the inclusive range [t - 3000, t].
+    public int Ping(int t)
     {
-        private readonly Queue<int> queue;
-        public RecentCounter()
+        while (_requests.Count != 0 && _requests.Peek() < t - 3000)
         {
-            queue = new Queue<int>();
+            _requests.Dequeue();
         }
 
-        public int Ping(int t)
-        {
-            while (queue.Count != 0 && queue.Peek() < t - 3000)
-            {
-                this.queue.Dequeue();
-            }
-            this.queue.Enqueue(t);
-            return queue.Count;
-        }
+        _requests.Enqueue(t);
+        return _requests.Count;
     }
+}
 
-    // https://leetcode.com/problems/moving-average-from-data-stream/description/
-    public class MovingAverage(int size)
+// https://leetcode.com/problems/moving-average-from-data-stream/
+public class MovingAverage(int size)
+{
+    private readonly Queue<int> _window = new();
+    private double _sum;
+
+    public double Next(int val)
     {
-        private readonly int _size = size;
-        private readonly Queue<int> queue = new();
-        private double _currentSum = 0;
-
-        public double Next(int val)
+        if (_window.Count == size)
         {
-            if (queue.Count == _size)
-            {
-                _currentSum -= queue.Peek();
-                queue.Dequeue();
-            }
-            queue.Enqueue(val);
-            _currentSum += val;
-            return _currentSum / queue.Count;
+            _sum -= _window.Dequeue();
         }
-    }
 
+        _window.Enqueue(val);
+        _sum += val;
+        return _sum / _window.Count;
+    }
 }

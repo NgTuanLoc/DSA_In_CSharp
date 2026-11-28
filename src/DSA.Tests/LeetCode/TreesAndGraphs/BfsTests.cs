@@ -332,4 +332,17 @@ public class BfsTests
     }
 
     #endregion
+
+    #region LevelOrder Tests
+
+    [Fact]
+    public void LevelOrder_OnSampleTree_VisitsLevelByLevel()
+    {
+        var root = Utils.BuildBinaryTree([1, 2, 3, null, 5, 6]);
+
+        Assert.Equal([1, 2, 3, 5, 6], Bfs.LevelOrder(root));
+        Assert.Empty(Bfs.LevelOrder(null));
+    }
+
+    #endregion
 }

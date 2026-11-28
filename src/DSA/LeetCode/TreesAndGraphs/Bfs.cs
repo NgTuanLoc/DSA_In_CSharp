@@ -1,40 +1,51 @@
-﻿namespace DSA.LeetCode.TreesAndGraphs;
+namespace DSA.LeetCode.TreesAndGraphs;
 
+// Breadth-first search on binary trees: visit nodes level by level with a queue.
+// Reading queue.Count at the start of a level tells how many nodes belong to that level.
 public static class Bfs
 {
-    public static void PrintAllNodes(TreeNode root)
+    // The BFS template: every node's value in level order.
+    public static List<int> LevelOrder(TreeNode? root)
     {
+        List<int> values = [];
+        if (root == null) return values;
+
         Queue<TreeNode> queue = [];
         queue.Enqueue(root);
+
         while (queue.Count != 0)
         {
-            var curr = queue.Dequeue();
-            if (curr.Left != null) queue.Enqueue(curr.Left);
-            if (curr.Right != null) queue.Enqueue(curr.Right);
+            var node = queue.Dequeue();
+            values.Add(node.Val);
+
+            if (node.Left != null) queue.Enqueue(node.Left);
+            if (node.Right != null) queue.Enqueue(node.Right);
         }
+
+        return values;
     }
 
     public static IList<int> RightSideView(TreeNode? root)
     {
-        // https://leetcode.com/problems/binary-tree-right-side-view/description/
+        // https://leetcode.com/problems/binary-tree-right-side-view/
         if (root is null) return [];
 
-        IList<int> result = [];
+        List<int> result = [];
         Queue<TreeNode> queue = [];
         queue.Enqueue(root);
 
         while (queue.Count != 0)
         {
-            int n = queue.Count;
+            var levelSize = queue.Count;
 
-            for (int i = 0; i < n; i++)
+            for (var i = 0; i < levelSize; i++)
             {
                 var node = queue.Dequeue();
 
                 if (node.Left != null) queue.Enqueue(node.Left);
                 if (node.Right != null) queue.Enqueue(node.Right);
 
-                if (i == n - 1) result.Add(node.Val);
+                if (i == levelSize - 1) result.Add(node.Val);
             }
         }
 
@@ -44,8 +55,7 @@ public static class Bfs
     public static IList<int> LargestValues(TreeNode? root)
     {
         // https://leetcode.com/problems/find-largest-value-in-each-tree-row/
-        IList<int> result = [];
-
+        List<int> result = [];
         if (root == null) return result;
 
         Queue<TreeNode> queue = [];
@@ -53,17 +63,19 @@ public static class Bfs
 
         while (queue.Count != 0)
         {
-            int size = queue.Count;
-            int temp = int.MinValue;
-            for (int i = 0; i < size; i++)
-            {
-                var curr = queue.Dequeue();
-                if (temp < curr.Val) temp = curr.Val;
+            var levelSize = queue.Count;
+            var max = int.MinValue;
 
-                if (curr.Left != null) queue.Enqueue(curr.Left);
-                if (curr.Right != null) queue.Enqueue(curr.Right);
+            for (var i = 0; i < levelSize; i++)
+            {
+                var node = queue.Dequeue();
+                max = Math.Max(max, node.Val);
+
+                if (node.Left != null) queue.Enqueue(node.Left);
+                if (node.Right != null) queue.Enqueue(node.Right);
             }
-            result.Add(temp);
+
+            result.Add(max);
         }
 
         return result;
@@ -71,69 +83,59 @@ public static class Bfs
 
     public static int DeepestLeavesSum(TreeNode? root)
     {
-        // https://leetcode.com/problems/deepest-leaves-sum/description/
+        // https://leetcode.com/problems/deepest-leaves-sum/
+        if (root == null) return 0;
+
         Queue<TreeNode> queue = [];
-        var result = 0;
-
-        if (root == null) return result;
-
         queue.Enqueue(root);
+        var levelSum = 0;
 
         while (queue.Count != 0)
         {
-            var size = queue.Count;
-            var isTheLastLevel = true;
-            var sum = 0;
+            var levelSize = queue.Count;
+            levelSum = 0; // after the last level this holds the deepest leaves' sum
 
-            for (var i = 0; i < size; i++)
+            for (var i = 0; i < levelSize; i++)
             {
-                var curr = queue.Dequeue();
-                sum += curr.Val;
-                if (curr.Left != null)
-                {
-                    queue.Enqueue(curr.Left);
-                    isTheLastLevel = false;
-                }
-                if (curr.Right != null)
-                {
-                    queue.Enqueue(curr.Right);
-                    isTheLastLevel = false;
-                }
-                if (isTheLastLevel) result = sum;
+                var node = queue.Dequeue();
+                levelSum += node.Val;
+
+                if (node.Left != null) queue.Enqueue(node.Left);
+                if (node.Right != null) queue.Enqueue(node.Right);
             }
         }
 
-        return result;
+        return levelSum;
     }
 
     public static IList<IList<int>> ZigzagLevelOrder(TreeNode? root)
     {
-        // https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/description/
-        IList<IList<int>> result = [];
-        var isReverse = false;
+        // https://leetcode.com/problems/binary-tree-zigzag-level-order-traversal/
+        List<IList<int>> result = [];
         if (root == null) return result;
 
         Queue<TreeNode> queue = [];
         queue.Enqueue(root);
+        var rightToLeft = false;
 
         while (queue.Count != 0)
         {
-            var size = queue.Count;
+            var levelSize = queue.Count;
             List<int> level = [];
 
-            for (var i = 0; i < size; i++)
+            for (var i = 0; i < levelSize; i++)
             {
-                var currNode = queue.Dequeue();
+                var node = queue.Dequeue();
+                level.Add(node.Val);
 
-                if (currNode.Left != null) queue.Enqueue(currNode.Left);
-                if (currNode.Right != null) queue.Enqueue(currNode.Right);
-
-                level.Add(currNode.Val);
+                if (node.Left != null) queue.Enqueue(node.Left);
+                if (node.Right != null) queue.Enqueue(node.Right);
             }
-            if (isReverse) level = [.. level.Reverse<int>()];
+
+            if (rightToLeft) level.Reverse();
 
             result.Add(level);
-            isReverse = !isReverse;
+            rightToLeft = !rightToLeft;
         }
 
         return result;
@@ -141,17 +143,19 @@ public static class Bfs
 
     public static int WidthOfBinaryTree(TreeNode? root)
     {
-        // https://leetcode.com/problems/maximum-width-of-binary-tree/description/
+        // https://leetcode.com/problems/maximum-width-of-binary-tree/
+        // Number the nodes like a heap (children of i are 2i and 2i + 1); a level's width is last - first + 1.
         if (root is null) return 0;
 
-        Queue<(int, TreeNode)> queue = [];
+        Queue<(int Index, TreeNode Node)> queue = [];
         queue.Enqueue((0, root));
-        int max = 1;
+        var max = 1;
 
         while (queue.Count != 0)
         {
-            var n = queue.Count;
-            for (int i = 0; i < n; i++)
+            var levelSize = queue.Count;
+
+            for (var i = 0; i < levelSize; i++)
             {
                 var (index, node) = queue.Dequeue();
                 if (node.Left != null) queue.Enqueue((index * 2, node.Left));
@@ -159,9 +163,10 @@ public static class Bfs
             }
 
             if (queue.Count <= 1) continue;
-            var (firstIndex, _) = queue.Peek();
-            var (lastIndex, _) = queue.Last();
-            max = Math.Max(max, lastIndex - firstIndex + 1);
+
+            var first = queue.Peek().Index;
+            var last = queue.Last().Index;
+            max = Math.Max(max, last - first + 1);
         }
 
         return max;

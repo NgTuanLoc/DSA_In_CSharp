@@ -1,58 +1,55 @@
-﻿using System.Text;
-using DSA_In_CSharp.LeetCode.LinkedList;
+using System.Collections;
+using System.Globalization;
+using System.Runtime.CompilerServices;
+using DSA.LeetCode.LinkedList;
 using DSA.LeetCode.TreesAndGraphs;
 
 namespace DSA;
 
+// Shared helpers: build linked lists and trees from arrays, and print results in the Example.cs demos.
 public static class Utils
 {
-    public static void Print(List<int> list)
+    public static void Header(string title) => Console.WriteLine($"{Environment.NewLine}== {title} ==");
+
+    // Prints the call together with its result, e.g.  TwoPointers.CheckPalindrome("racecar") => True
+    public static void Print(object? value, [CallerArgumentExpression(nameof(value))] string expression = "") =>
+        Console.WriteLine($"{expression} => {Format(value)}");
+
+    public static string Format(object? value) => value switch
     {
-        foreach (int item in list)
-        {
-            Console.Write($"{item} ");
-        }
-        Console.WriteLine("\n====================");
-    }
+        null => "null",
+        string text => $"\"{text}\"",
+        char c => $"'{c}'",
+        ListNode head => ListToString(head),
+        TreeNode root => TreeToString(root),
+        IEnumerable items => $"[{string.Join(", ", items.Cast<object?>().Select(Format))}]",
+        _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "",
+    };
 
-    public static void Print(int[] list)
+    public static ListNode BuildLinkedList(IReadOnlyList<int> values)
     {
-        foreach (int item in list)
+        var head = new ListNode(values[0]);
+        var tail = head;
+
+        for (var i = 1; i < values.Count; i++)
         {
-            Console.Write($"{item} ");
-        }
-        Console.WriteLine("\n====================");
-    }
-
-    public static string PrintLinkedList(ListNode? head)
-    {
-        if (head == null) return "";
-        List<int> arr = [];
-        while (head != null)
-        {
-            arr.Add(head.Value);
-            head = head?.Next;
-        }
-
-        return string.Join(" = ", arr);
-    }
-
-    public static ListNode BuildLinkedList(List<int> arr)
-    {
-        var head = new ListNode(arr[0]);
-        var dummy = head;
-
-        for (int i = 1; i < arr.Count; i++)
-        {
-            dummy.Next = new ListNode(arr[i]);
-            dummy = dummy.Next;
+            tail.Next = new ListNode(values[i]);
+            tail = tail.Next;
         }
 
         return head;
     }
 
+    // e.g. "1 -> 2 -> 3". Do not call it on a list with a cycle.
+    public static string ListToString(ListNode? head)
+    {
+        List<int> values = [];
+        for (var node = head; node != null; node = node.Next) values.Add(node.Value);
+        return string.Join(" -> ", values);
+    }
+
     /// <summary>
-    /// Builds a binary tree from level-order array representation.
+    /// Builds a binary tree from its level-order array representation (LeetCode style).
     /// Example: [10,5,15,3,7,null,18] creates:
     ///       10
     ///      /  \
@@ -70,12 +67,11 @@ public static class Utils
         Queue<TreeNode> queue = new();
         queue.Enqueue(root);
 
-        int i = 1;
+        var i = 1;
         while (queue.Count > 0 && i < values.Length)
         {
-            TreeNode current = queue.Dequeue();
+            var current = queue.Dequeue();
 
-            // Process left child
             if (i < values.Length && values[i].HasValue)
             {
                 current.Left = new TreeNode(values[i]!.Value);
@@ -83,7 +79,6 @@ public static class Utils
             }
             i++;
 
-            // Process right child
             if (i < values.Length && values[i].HasValue)
             {
                 current.Right = new TreeNode(values[i]!.Value);
@@ -95,17 +90,7 @@ public static class Utils
         return root;
     }
 
-    /// <summary>
-    /// Prints the binary tree as a level-order array string.
-    /// </summary>
-    public static void PrintBinaryTree(TreeNode? root)
-    {
-        Console.WriteLine(TreeToString(root));
-    }
-
-    /// <summary>
-    /// Returns the binary tree as a level-order array string.
-    /// </summary>
+    // The tree as a level-order array string, e.g. "[10,5,15,3,7,null,18]".
     public static string TreeToString(TreeNode? root)
     {
         if (root == null) return "[]";
@@ -116,21 +101,19 @@ public static class Utils
 
         while (queue.Count > 0)
         {
-            TreeNode? current = queue.Dequeue();
+            var current = queue.Dequeue();
 
             if (current == null)
             {
                 result.Add("null");
+                continue;
             }
-            else
-            {
-                result.Add(current.Val.ToString());
-                queue.Enqueue(current.Left);
-                queue.Enqueue(current.Right);
-            }
+
+            result.Add(current.Val.ToString(CultureInfo.InvariantCulture));
+            queue.Enqueue(current.Left);
+            queue.Enqueue(current.Right);
         }
 
-        // Remove trailing nulls
         while (result.Count > 0 && result[^1] == "null")
         {
             result.RemoveAt(result.Count - 1);
@@ -140,7 +123,7 @@ public static class Utils
     }
 
     /// <summary>
-    /// Builds a BST by inserting each value using standard BST ordering rules.
+    /// Builds a BST by inserting each value using standard BST ordering rules (duplicates are skipped).
     /// Example: [5,3,7,1,4] creates:
     ///       5
     ///      / \
@@ -150,29 +133,24 @@ public static class Utils
     /// </summary>
     public static TreeNode? BuildBinarySearchTree(int[] values)
     {
-        if (values.Length == 0) return null;
-
         TreeNode? root = null;
-        foreach (int val in values)
-            root = InsertBST(root, val);
+        foreach (var value in values)
+        {
+            root = InsertBST(root, value);
+        }
 
         return root;
     }
 
-    private static TreeNode InsertBST(TreeNode? node, int val)
+    private static TreeNode InsertBST(TreeNode? node, int value)
     {
-        if (node == null) return new TreeNode(val);
-        if (val < node.Val) node.Left = InsertBST(node.Left, val);
-        else if (val > node.Val) node.Right = InsertBST(node.Right, val);
+        if (node == null) return new TreeNode(value);
+        if (value < node.Val) node.Left = InsertBST(node.Left, value);
+        else if (value > node.Val) node.Right = InsertBST(node.Right, value);
         return node;
     }
 
-    /// <summary>
-    /// Finds a TreeNode with the specified value in a binary tree using BFS.
-    /// </summary>
-    /// <param name="root">Root node of the binary tree</param>
-    /// <param name="value">Value to search for</param>
-    /// <returns>TreeNode with the specified value, or null if not found</returns>
+    // Finds the node holding value (breadth-first), or null.
     public static TreeNode? FindTreeNode(TreeNode? root, int value)
     {
         if (root == null) return null;
@@ -182,8 +160,7 @@ public static class Utils
 
         while (queue.Count > 0)
         {
-            TreeNode current = queue.Dequeue();
-
+            var current = queue.Dequeue();
             if (current.Val == value) return current;
 
             if (current.Left != null) queue.Enqueue(current.Left);

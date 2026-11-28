@@ -4,35 +4,35 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**DSA_In_CSharp** is a comprehensive Data Structures and Algorithms learning project in C#. It implements core data structures (linked lists, trees, graphs, heaps) and solves LeetCode problems organized by algorithmic patterns (two-pointers, sliding window, prefix sum, fast/slow pointers, etc.). Built with .NET 10.0 and xUnit testing framework.
+**DSA_In_CSharp** is a Data Structures and Algorithms learning project in C#. It implements core data structures (linked list, binary search tree, heap, hash table), fundamental algorithms (sorting, searching), and LeetCode problems organized by algorithmic pattern (two pointers, sliding window, prefix sum, fast/slow pointers, etc.). Built with .NET 10 and xUnit. `global.json` pins the .NET 10 SDK (newer SDKs on the machine are ignored).
 
 ## Architecture
 
-The project is organized into two main components:
-
 ### 1. Core Data Structures (`src/DSA/DataStructure/`)
-- **BinarySearchTree.cs** - Self-balancing BST with BFS/DFS traversal methods
-- **Graph.cs** - Adjacency list graph representation
-- **LinkedList.cs** - Custom singly-linked list implementation
-- **HashTable.cs** - Hash table with collision handling
-- **Heap.cs** - Max heap implementation with insert/extract operations
+- **BinarySearchTree.cs** - Unbalanced BST of unique ints with BFS and pre/in/post-order DFS traversals
+- **LinkedList.cs** - Singly linked list with head/tail pointers and 0-based `Insert`/`Remove`
+- **HashTable.cs** - String-to-string hash table using separate chaining
+- **Heap.cs** - Max heap with insert/peek/extract
 
 ### 2. Algorithm Implementations
 
 #### Fundamental Algorithms (`src/DSA/Algorithm/`)
-- **SortAlgorithm/** - Strategy pattern-based sorting (Bubble, Quick, Merge, Insertion, Selection, Radix)
-- **SearchAlgorithm/** - Linear and binary search implementations
+- **SortAlgorithm/** - Strategy pattern: `ISortStrategy` with Bubble, Selection, Insertion, Merge, Quick, Radix; `SortContext` swaps them at runtime
+- **SearchAlgorithm/** - Linear and binary search (`Search` returns the index, or -1)
+- **DynamicProgramming/** - Fibonacci, memoized (top-down) and tabulated (bottom-up)
 
 #### LeetCode Pattern-Based Solutions (`src/DSA/LeetCode/`)
 Problems organized by algorithmic pattern, not by difficulty:
-- **ArrayAndString/** - Two pointers, sliding window, prefix sum patterns
-- **LinkedList/** - Fast/slow pointers, list reversal, cycle detection
-- **TreesAndGraphs/** - DFS, BFS, binary search trees, graph traversal
-- **StackAndQueue/** - Stack problems, monotonic stack/queue, queue applications
-- **Hashing/** - Counting, checking existence, hash map techniques
-- **Heap/** - Top-K problems, heap operations, priority queue patterns
-- **DynamicProgramming/** - Memoization, tabulation, DP frameworks
-- **Backtracking/** - Permutations, combinations, constraint satisfaction
+- **ArrayAndString/** - Two pointers, sliding window, prefix sum
+- **Hashing/** - Checking for existence, counting, more hash map practice
+- **LinkedList/** - Fast/slow pointers, list reversal
+- **StackAndQueue/** - Stacks, queues, monotonic stacks/deques
+- **TreesAndGraphs/** - Tree DFS/BFS, binary search trees, graph DFS/BFS
+- **Heap/** - Heap problems and top-K
+- **BinarySearch/** - Binary search on sorted arrays
+- **DynamicProgramming/** - DP framework and 1D problems (top-down and bottom-up for each)
+- **Backtracking/** - Permutations, subsets, combinations
+- **Notes/README.md** - Pattern notes and templates
 
 ## Common Commands
 
@@ -68,119 +68,88 @@ dotnet test --filter "FullyQualifiedName~DSA.Tests.LeetCode.ArrayAndString.TwoPo
 dotnet test --filter "Name~CheckPalindrome"
 ```
 
-### Run Console Examples
+### Run Console Demos
 
-Each LeetCode pattern has an `Example.cs` file with runnable demonstrations. Uncomment the corresponding line in `src/DSA/Program.cs` and run:
+Every pattern has an `Example.cs` whose demos are live code. Pick one by name (registered in `src/DSA/Demos.cs`):
 
 ```bash
-dotnet run --project src/DSA
+dotnet run --project src/DSA -- heap          # one demo
+dotnet run --project src/DSA                  # no name = Playground/ConsoleApp.cs
+dotnet watch run --project src/DSA -- dp      # re-run the demo on every save
 ```
 
-Current active example is `TreesAndGraphsExample.Run_Graph_BFS()` (line 139 in Program.cs).
+Names: `playground`, `sort`, `array`, `hashing`, `linked-list`, `stack-queue`, `tree-dfs`, `tree-bfs`, `bst`, `graph-dfs`, `graph-bfs`, `heap`, `binary-search`, `dp`, `backtracking`. An unknown name prints this list.
+
+Demos print each call next to its result, e.g. `TwoPointers.CheckPalindrome("racecar") => True`, via `Utils.Print` (which uses `[CallerArgumentExpression]`).
 
 ## Project Structure
 
 ```
 src/DSA/
-├── DataStructure/          # Core DS implementations
-├── Algorithm/              # Fundamental algorithms
-│   ├── SortAlgorithm/     # Sorting strategies
-│   └── SearchAlgorithm/   # Search algorithms
-├── DynamicProgramming/     # DP base classes
-├── LeetCode/              # Pattern-organized problem solutions
-│   ├── ArrayAndString/
-│   ├── LinkedList/
-│   ├── TreesAndGraphs/
-│   ├── StackAndQueue/
-│   ├── Hashing/
-│   ├── Heap/
-│   ├── DynamicProgramming/
-│   ├── Backtracking/
-│   └── Notes/             # Pattern documentation
-└── Playground/            # Temporary experimentation
+├── Program.cs             # Demo runner (see above)
+├── Demos.cs               # Demo name -> Example.Run registry
+├── Utils.cs               # Build lists/trees from arrays; Print/Format results
+├── DataStructure/         # Core DS implementations
+├── Algorithm/
+│   ├── SortAlgorithm/     # Sorting strategies + SortContext + SortDemo
+│   ├── SearchAlgorithm/   # Linear and binary search
+│   └── DynamicProgramming/# Fibonacci
+├── LeetCode/              # Pattern-organized problem solutions, one Example.cs per pattern
+└── Playground/            # Scratch area (ConsoleApp.Run)
 
-src/DSA.Tests/
-├── LeetCode/              # Tests mirror LeetCode structure
-│   ├── ArrayAndString/    # TwoPointersTests, SlidingWindowTests, etc.
-│   ├── LinkedList/        # FastAndSlowPointersTests, etc.
-│   ├── TreesAndGraphs/    # GraphBfsTests (42 tests covering all BFS problems)
-│   ├── Heap/              # HeapSolutionTests (23 tests), TopKTests (41 tests)
-│   └── [other patterns]   # StackAndQueue, Hashing, etc.
-├── Algorithm/             # SearchAlgorithmTests (20 tests for Binary/Linear search)
-└── DataStructure/         # LinkedListTests (22 tests)
+src/DSA.Tests/             # Mirrors src/DSA
+├── Algorithm/             # Search, sort (all strategies), Fibonacci
+├── DataStructure/         # LinkedList, BinarySearchTree, Heap, HashTable
+├── LeetCode/{Pattern}/    # One test class per solution file
+├── UtilsTests.cs
+└── DemosTests.cs          # Runs every demo so a broken Example.cs fails the build
 ```
 
 ## Key Patterns & Organization
 
 ### Adding New LeetCode Solutions
 
-1. **Create solution class** in appropriate pattern folder: `src/DSA/LeetCode/{Pattern}/{ProblemName}.cs`
-2. **Add tests** in parallel structure: `src/DSA.Tests/LeetCode/{Pattern}/{TestClass}.cs`
-3. **Document with Example.cs** - Include example method in the pattern's `Example.cs`
+1. **Create the solution** in the pattern folder, `src/DSA/LeetCode/{Pattern}/`. Put the LeetCode URL in a comment above the method.
+2. **Add tests** in the parallel folder, `src/DSA.Tests/LeetCode/{Pattern}/`.
+3. **Add a demo line** to the pattern's `Example.cs`: `Print(YourClass.YourMethod(input));`. A new `Example.Run` method also needs an entry in `Demos.cs`.
 
-### Adding Data Structure Tests
+### Code Conventions
+
+- Namespaces follow folders: `DSA.{Folder}.{SubFolder}` (e.g. `DSA.LeetCode.Hashing`), file-scoped.
+- Solutions are `static` methods on a `static class` named after the pattern (`TwoPointers.CheckPalindrome`). Classes that mirror LeetCode's stateful `Solution` classes (graph and DP problems) keep state in fields, so use a new instance per input.
+- When a problem shows both approaches, the variants sit side by side: `MaxDepth` / `MaxDepthIterative`, `RobDPTopDown` / `RobDPBottomUp`.
+- PascalCase names without underscores (test method names are the exception, see below).
+
+### Namespaces (gotcha)
+
+Some namespaces share a name with a type elsewhere: `DSA.LeetCode.Heap` vs the class `DSA.DataStructure.Heap`, `DSA.LeetCode.LinkedList` vs `DSA.DataStructure.LinkedList`, and `DSA.LeetCode.BinarySearch` vs `DSA.Algorithm.SearchAlgorithm.BinarySearch`. Inside those namespaces, refer to the other type through its namespace (e.g. `new DataStructure.Heap()` from `DSA.LeetCode.Heap`).
+
+### Adding Tests
 
 Tests follow xUnit conventions:
-- **File naming**: `{DataStructure}Tests.cs`
+- **File naming**: `{ClassUnderTest}Tests.cs`
 - **Test naming**: `MethodName_WithCondition_ExpectedBehavior`
-- **Structure**: Arrange-Act-Assert (AAA) pattern
-
-### Running Example Code
-
-The `Example.cs` files in each LeetCode pattern folder demonstrate:
-- Problem setup and sample inputs
-- Expected outputs
-- Common edge cases
-- Pattern-specific techniques
-
-Toggle examples by commenting/uncommenting in `Program.cs`.
+- **Structure**: Arrange-Act-Assert (AAA)
+- Assert exact expected values (`Assert.Equal(19, result)`), not ranges like `result > 0`.
 
 ## Development Guidelines
 
 ### Test Coverage
 
-- Minimum **80%** code coverage required (enforced by CI)
-- **Current Coverage** (as of latest update):
-  - Line Coverage: **69.46%** (2,751 lines covered / 3,960 total)
-  - Branch Coverage: **71.89%** (1,177 branches covered / 1,637 total)
-- Each public method should have multiple test cases covering:
-  - Happy path scenarios
-  - Edge cases (empty, single element, null)
-  - Boundary conditions
-  - Error paths and exceptional cases
-
-### Test Expansion Strategy
-
-When expanding test coverage, prioritize:
-1. **Data Structure tests** - LinkedList, Heap, Graph, Tree operations (Push, Pop, Insert, Remove, etc.)
-2. **Algorithm edge cases** - Empty arrays, single elements, boundary values, negative numbers
-3. **LeetCode solutions** - Multiple input scenarios, invalid inputs, large datasets
-4. **Branch coverage** - Conditional paths, loops with different counts, null checks
-
-Recent expansions (March 2026):
-- Added 113 new tests across 5 files
-- Increased line coverage from 55.95% → 69.46% (+13.51%)
-- Increased branch coverage from 57.36% → 71.89% (+14.53%)
-- Full coverage achieved for: LinkedList, SearchAlgorithm, HeapSolution, TopK, GraphBFS
+- Target: **80%+** line coverage. CI reports coverage on every PR (60% warning / 80% good) but does not fail the build.
+- **Current coverage** (November 2026, 761 tests): line **98.0%** (2,269 / 2,315), branch **95.3%** (1,370 / 1,438)
+- Each public method should have test cases for the happy path, edge cases (empty, single element, null), boundary conditions, and error paths.
 
 ### Code Organization
 
-- **Files**: Keep individual algorithm implementations focused (<400 lines typical)
-- **Pattern folders**: Group related techniques together (e.g., all two-pointer solutions in ArrayAndString)
-- **Helpers**: Utility methods in `SortHelper.cs` for common operations (printing, validation)
-
-### Namespaces (gotcha)
-
-Two root namespaces coexist in the same `DSA` project assembly:
-- `DSA.*` — the dominant, current convention (most files). **Use this for new code.**
-- `DSA_In_CSharp.*` — legacy convention still used by a handful of files: `DataStructure/LinkedList.cs`, `Algorithm/SearchAlgorithm/{BinarySearch,LinearSearch}.cs`, `DynamicProgramming/DynamicFibonacciSequence.cs`, and `LeetCode/LinkedList/*`.
-
-When adding `using` statements or referencing these types (e.g. `DSA_In_CSharp.DataStructure.LinkedList` in tests), match the namespace the target file actually declares rather than assuming `DSA.*`.
+- **Files**: keep individual algorithm implementations focused (<400 lines typical)
+- **Pattern folders**: group related techniques together (e.g. all two-pointer solutions in ArrayAndString)
+- **Helpers**: `Utils.cs` (building inputs and printing results). Solutions themselves do not print.
 
 ### Dependencies
 
-- **Testing**: xUnit, coverlet for coverage
-- **Framework**: .NET 10.0 with implicit usings and nullable reference types enabled
+- **Testing**: xUnit, coverlet for coverage (versions in `Directory.Packages.props`)
+- **Framework**: .NET 10 (`net10.0`, SDK pinned by `global.json`) with implicit usings and nullable reference types enabled
 - **No external NuGet packages** for algorithm implementations (educational focus)
 
 ## CI/CD Pipeline
@@ -203,59 +172,42 @@ dotnet build --configuration Release && dotnet test --collect:"XPlat Code Covera
 
 1. Create solution file in `src/DSA/LeetCode/{Pattern}/`
 2. Write test file in `src/DSA.Tests/LeetCode/{Pattern}/`
-3. Add example/demo in pattern's `Example.cs`
+3. Add a `Print(...)` line to the pattern's `Example.cs`
 4. Run tests: `dotnet test --filter "Name~YourTestClass"`
-5. Verify coverage: `dotnet test --collect:"XPlat Code Coverage"`
+5. Watch the demo: `dotnet run --project src/DSA -- {demo-name}`
 
 ### Debugging a Test Failure
 
 ```bash
 # Run with detailed output
 dotnet test --filter "Name~TestName" --logger "console;verbosity=detailed"
-
-# Run with more context
-dotnet test --filter "Name~TestName" --logger "detailed"
 ```
 
 ### Comparing Algorithm Performance
 
-- Sorting algorithms use `SortDemo.cs` for comparative benchmarking
+- `dotnet run --project src/DSA -- sort` runs every sort strategy on the same input and prints the elapsed time
 - Pattern solutions include comments on time/space complexity
-- Heap visualization in `Program.cs` shows internal structure after operations
 
 ### Expanding Test Coverage
 
-When using the unit-test-expand skill to increase coverage:
-
 1. **Identify gaps** - Run `dotnet test --collect:"XPlat Code Coverage"` and review the coverage report
-2. **Target high-impact areas** - Focus on classes with 0% coverage and complex algorithms
-3. **Write comprehensive tests**:
-   - **Constructors**: Initial state validation
-   - **Core operations**: Add, Remove, Insert, Find, Update
-   - **Edge cases**: Empty collections, single element, boundary values
-   - **State transitions**: Operations that change internal structure
-   - **Error conditions**: Invalid inputs, out-of-bounds access
-4. **Follow naming convention**: `{Method}_{Condition}_{Expected}`
-   - Example: `Insert_AtPosition0_InsertsAtHead()`
+2. **Target high-impact areas** - Classes with low coverage and complex algorithms first
+3. **Write comprehensive tests**: initial state, core operations (Add, Remove, Insert, Find), edge cases, state transitions, error conditions
+4. **Follow naming convention**: `{Method}_{Condition}_{Expected}`, e.g. `Insert_AtPosition0_InsertsAtHead()`
 5. **Use AAA pattern**:
    ```csharp
+   using DSA.DataStructure;
+
    [Fact]
-   public void Method_Scenario_ExpectedOutcome()
+   public void Push_ToEmptyList_CreatesHeadAndTail()
    {
        // Arrange
-       var list = new DSA_In_CSharp.DataStructure.LinkedList();
-       list.Push(10);
-       
+       var list = new LinkedList();
+
        // Act
-       var length = list.GetLinkedListLength();
-       
+       list.Push(10);
+
        // Assert
-       Assert.Equal(1, length);
+       Assert.Equal([10], list.ToList());
    }
    ```
-
-### Coverage Goals
-
-- **Short term**: Reach 80% line coverage (current: 69.46%)
-- **Long term**: Reach 85%+ branch coverage for all critical paths
-- **Maintenance**: Add tests for any new algorithm implementations before merging

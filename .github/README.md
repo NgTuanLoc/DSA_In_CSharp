@@ -9,7 +9,7 @@ Single unified workflow that runs on every push and pull request to `master`, `m
 
 **Steps:**
 - Checkout code
-- Setup .NET 10.0
+- Setup .NET 10.0 (the repo's `global.json` pins the 10.0 SDK band locally as well)
 - Restore dependencies
 - Build solution in Release mode
 - Run all tests with code coverage
@@ -52,7 +52,7 @@ dotnet build --configuration Release
 
 - **Action runs**: Go to the `Actions` tab in your GitHub repository
 - **Test results**: Check the workflow run details for test summary
-- **Coverage**: Visit Codecov dashboard after setup
+- **Coverage**: Download the `coverage-report` artifact, or read the coverage comment on the PR
 
 ## Customization
 

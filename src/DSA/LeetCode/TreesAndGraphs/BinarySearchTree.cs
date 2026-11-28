@@ -1,198 +1,139 @@
-﻿namespace DSA.LeetCode.TreesAndGraphs;
+namespace DSA.LeetCode.TreesAndGraphs;
 
-class State(TreeNode node, long small, long large)
-{
-    public TreeNode node = node;
-    public long small = small;
-    public long large = large;
-}
-
-
+// Binary search tree problems: everything in a node's left subtree is smaller, everything in the right is larger.
 public static class BinarySearchTree
 {
+    // https://leetcode.com/problems/range-sum-of-bst/
     public static int RangeSumBST(TreeNode? root, int low, int high)
     {
-        // https://leetcode.com/problems/range-sum-of-bst/description/
         if (root == null) return 0;
 
-        var result = 0;
-        if (root.Val >= low && root.Val <= high) result += root.Val;
+        var sum = root.Val >= low && root.Val <= high ? root.Val : 0;
 
-        if (root.Val >= low) result += RangeSumBST(root.Left, low, high);
+        // Skip a whole subtree when every value in it is out of range.
+        if (root.Val >= low) sum += RangeSumBST(root.Left, low, high);
+        if (root.Val <= high) sum += RangeSumBST(root.Right, low, high);
 
-        if (root.Val <= high) result += RangeSumBST(root.Right, low, high);
-
-        return result;
+        return sum;
     }
-    public static int RangeSumBST_Iteration(TreeNode root, int low, int high)
+
+    public static int RangeSumBSTIterative(TreeNode root, int low, int high)
     {
-        var result = 0;
+        var sum = 0;
         Queue<TreeNode> queue = [];
         queue.Enqueue(root);
 
         while (queue.Count != 0)
         {
-            var currNode = queue.Dequeue();
+            var node = queue.Dequeue();
 
-            if (currNode.Val >= low && currNode.Val <= high) result += currNode.Val;
-
-            if (currNode.Left != null && low <= currNode.Val) queue.Enqueue(currNode.Left);
-
-            if (currNode.Right != null && high >= currNode.Val) queue.Enqueue(currNode.Right);
+            if (node.Val >= low && node.Val <= high) sum += node.Val;
+            if (node.Left != null && node.Val >= low) queue.Enqueue(node.Left);
+            if (node.Right != null && node.Val <= high) queue.Enqueue(node.Right);
         }
 
-        return result;
+        return sum;
     }
 
-    public static int GetMinimumDifference(TreeNode root)
-    {
-        // https://leetcode.com/problems/minimum-absolute-difference-in-bst/description/
-        List<TreeNode> list = [];
-        GetMinimumDifference_InOrder_DFS(root, list);
-        var result = int.MaxValue;
-        for (var i = 0; i < list.Count - 1; i++)
-        {
-            result = Math.Min(result, Math.Abs(list[i].Val - list[i + 1].Val));
-        }
-        return result;
-    }
+    // https://leetcode.com/problems/minimum-absolute-difference-in-bst/
+    // An in-order walk lists BST values in sorted order, so the answer is the smallest gap between neighbours.
+    public static int GetMinimumDifference(TreeNode root) => MinGap(Dfs.InOrder(root));
 
-    private static void GetMinimumDifference_InOrder_DFS(TreeNode? root, List<TreeNode> list)
-    {
-        if (root == null) return;
-        GetMinimumDifference_InOrder_DFS(root.Left, list);
-        list.Add(root);
-        GetMinimumDifference_InOrder_DFS(root.Right, list);
-    }
+    public static int GetMinimumDifferenceIterative(TreeNode root) => MinGap(InOrderIterative(root));
 
-    public static int GetMinimumDifference_Iteration(TreeNode root)
-    {
-        List<int> list = IterativeInOrder(root);
-        var result = int.MaxValue;
-
-        for (var i = 0; i < list.Count - 1; i++)
-        {
-            result = Math.Min(result, Math.Abs(list[i] - list[i + 1]));
-        }
-        return result;
-    }
-
-    private static List<int> IterativeInOrder(TreeNode root)
+    private static List<int> InOrderIterative(TreeNode root)
     {
         Stack<TreeNode> stack = [];
-        List<int> list = [];
-        var curr = root;
+        List<int> values = [];
+        TreeNode? current = root;
 
-        while (stack.Count != 0 || curr != null)
+        while (stack.Count != 0 || current != null)
         {
-            if (curr != null)
+            if (current != null)
             {
-                stack.Push(curr);
-                curr = curr.Left;
+                stack.Push(current);
+                current = current.Left;
             }
             else
             {
-                curr = stack.Pop();
-                list.Add(curr.Val);
-                curr = curr.Right;
+                current = stack.Pop();
+                values.Add(current.Val);
+                current = current.Right;
             }
         }
-        return list;
+
+        return values;
     }
 
-    public static bool IsValidBST(TreeNode? root)
+    private static int MinGap(List<int> sorted)
     {
-        // https://leetcode.com/problems/validate-binary-search-tree/description/
-        return IsValidBST_DFS(root, long.MinValue, long.MaxValue);
+        var result = int.MaxValue;
+
+        for (var i = 1; i < sorted.Count; i++)
+        {
+            result = Math.Min(result, sorted[i] - sorted[i - 1]);
+        }
+
+        return result;
     }
 
-    private static bool IsValidBST_DFS(TreeNode? root, long small, long large)
+    // https://leetcode.com/problems/validate-binary-search-tree/
+    public static bool IsValidBST(TreeNode? root) => IsWithin(root, long.MinValue, long.MaxValue);
+
+    // Every node must lie strictly between the bounds inherited from its ancestors.
+    private static bool IsWithin(TreeNode? node, long low, long high)
     {
-        if (root == null) return true;
+        if (node == null) return true;
+        if (node.Val <= low || node.Val >= high) return false;
 
-        if (root.Val <= small || root.Val >= large) return false;
-
-        var left = IsValidBST_DFS(root.Left, small, root.Val);
-        var right = IsValidBST_DFS(root.Right, root.Val, large);
-        return left && right;
+        return IsWithin(node.Left, low, node.Val) && IsWithin(node.Right, node.Val, high);
     }
 
-    public static bool IsValidBST_Iteration(TreeNode root)
+    public static bool IsValidBSTIterative(TreeNode root)
     {
-        Stack<State> stack = [];
-        stack.Push(new State(root, long.MinValue, long.MaxValue));
+        Stack<(TreeNode Node, long Low, long High)> stack = [];
+        stack.Push((root, long.MinValue, long.MaxValue));
 
         while (stack.Count != 0)
         {
-            var state = stack.Pop();
-            var node = state.node;
-            var small = state.small;
-            var large = state.large;
+            var (node, low, high) = stack.Pop();
+            if (node.Val <= low || node.Val >= high) return false;
 
-            if (small >= node.Val || node.Val >= large)
-            {
-                return false;
-            }
-
-            if (node.Left != null)
-            {
-                stack.Push(new State(node.Left, small, node.Val));
-            }
-            if (node.Right != null)
-            {
-                stack.Push(new State(node.Right, node.Val, large));
-            }
+            if (node.Left != null) stack.Push((node.Left, low, node.Val));
+            if (node.Right != null) stack.Push((node.Right, node.Val, high));
         }
 
         return true;
     }
 
-    // https://leetcode.com/problems/insert-into-a-binary-search-tree/description/
-    public static TreeNode? InsertIntoBST(TreeNode? root, int val)
+    // https://leetcode.com/problems/insert-into-a-binary-search-tree/
+    public static TreeNode InsertIntoBST(TreeNode? root, int val)
     {
-        if (root == null) return root;
+        if (root == null) return new TreeNode(val);
 
-        if (root.Val >= val)
-        {
-            if (root.Left != null)
-            {
-                InsertIntoBST(root.Left, val);
-            }
-            else
-            {
-                root.Left = new TreeNode(val);
-            }
-        }
-        if (root.Val < val)
-        {
-            if (root.Right != null)
-            {
-                InsertIntoBST(root.Right, val);
-            }
-            else
-            {
-                root.Right = new TreeNode(val);
-            }
-        }
+        if (val <= root.Val) root.Left = InsertIntoBST(root.Left, val);
+        else root.Right = InsertIntoBST(root.Right, val);
 
         return root;
     }
 
-    // https://leetcode.com/problems/closest-binary-search-tree-value/description/
+    // https://leetcode.com/problems/closest-binary-search-tree-value/
     public static int ClosestValue(TreeNode? root, double target)
     {
         if (root == null) return 0;
-        var result = root.Val;
-        var min = Math.Abs(target - result);
-        const double epsilon = 1e-9;
 
+        const double epsilon = 1e-9;
+        var result = root.Val;
+        var minDistance = Math.Abs(target - result);
+
+        // Walk down one path like a search; on a tie keep the smaller value.
         while (root != null)
         {
-            var temp = Math.Abs(target - root.Val);
+            var distance = Math.Abs(target - root.Val);
 
-            if (temp < min || (Math.Abs(temp - min) < epsilon && root.Val < result))
+            if (distance < minDistance || (Math.Abs(distance - minDistance) < epsilon && root.Val < result))
             {
-                min = temp;
+                minDistance = distance;
                 result = root.Val;
             }
 

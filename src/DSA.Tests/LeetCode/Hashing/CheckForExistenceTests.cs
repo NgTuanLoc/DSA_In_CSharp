@@ -70,6 +70,17 @@ public class CheckForExistenceTests
     }
 
     /// <summary>
+    /// Tests TwoSum when two numbers need the same complement (used to throw on the duplicate key).
+    /// </summary>
+    [Fact]
+    public void TwoSum_WithRepeatedComplement_ReturnsEarliestPartner()
+    {
+        var result = CheckForExistence.TwoSum([2, 2, 3, 8], 10);
+
+        Assert.Equal([3, 0], result);
+    }
+
+    /// <summary>
     /// Tests RepeatedCharacter finding first letter to appear twice.
     /// https://leetcode.com/problems/first-letter-to-appear-twice/description/
     /// Pattern: Hash existence check - detect first duplicate

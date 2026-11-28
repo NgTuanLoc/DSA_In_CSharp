@@ -1,4 +1,4 @@
-using DSA_In_CSharp.LeetCode.LinkedList;
+using DSA.LeetCode.LinkedList;
 
 namespace DSA.Tests.LeetCode.LinkedList;
 

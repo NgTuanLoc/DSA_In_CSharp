@@ -28,7 +28,7 @@ public class QueuesTests
     public void RecentCounter_SingleCall_ReturnsOne()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act
         var result = counter.Ping(1);
@@ -41,7 +41,7 @@ public class QueuesTests
     public void RecentCounter_MultipleCalls_WithinWindow_ReturnsCorrectCount()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act & Assert
         Assert.Equal(1, counter.Ping(1));      // [1]
@@ -54,7 +54,7 @@ public class QueuesTests
     public void RecentCounter_CallsOutsideWindow_RemovesOldCalls()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act & Assert
         Assert.Equal(1, counter.Ping(1));      // [1]
@@ -68,7 +68,7 @@ public class QueuesTests
     public void RecentCounter_LargeGapBetweenCalls_RemovesAllOldCalls()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act & Assert
         Assert.Equal(1, counter.Ping(1));
@@ -81,7 +81,7 @@ public class QueuesTests
     public void RecentCounter_ConsecutiveCalls_AtWindowBoundary()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act & Assert
         Assert.Equal(1, counter.Ping(1));
@@ -94,7 +94,7 @@ public class QueuesTests
     public void RecentCounter_RapidCalls_MaintainsCorrectWindow()
     {
         // Arrange
-        var counter = new Queues.RecentCounter();
+        var counter = new RecentCounter();
 
         // Act & Assert
         Assert.Equal(1, counter.Ping(1));
@@ -120,7 +120,7 @@ public class QueuesTests
     public void MovingAverage_SingleElement_ReturnsValue()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act
         var result = ma.Next(1);
@@ -133,7 +133,7 @@ public class QueuesTests
     public void MovingAverage_WithinWindowSize_ReturnsCorrectAverage()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act & Assert
         Assert.Equal(1.0, ma.Next(1));           // [1] -> 1/1
@@ -145,7 +145,7 @@ public class QueuesTests
     public void MovingAverage_ExceedsWindowSize_MaintainsSlidingWindow()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act & Assert
         Assert.Equal(1.0, ma.Next(1));           // [1] -> 1/1
@@ -158,7 +158,7 @@ public class QueuesTests
     public void MovingAverage_WindowSizeOne_ReturnsCurrentValue()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(1);
+        var ma = new MovingAverage(1);
 
         // Act & Assert
         Assert.Equal(5.0, ma.Next(5));
@@ -170,7 +170,7 @@ public class QueuesTests
     public void MovingAverage_WithNegativeNumbers_HandlesCorrectly()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act & Assert
         Assert.Equal(10.0, ma.Next(10));         // [10] -> 10/1
@@ -183,7 +183,7 @@ public class QueuesTests
     public void MovingAverage_WithZeros_HandlesCorrectly()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act & Assert
         Assert.Equal(0.0, ma.Next(0));           // [0] -> 0/1
@@ -196,7 +196,7 @@ public class QueuesTests
     public void MovingAverage_LargeWindowSize_AccumulatesUntilFull()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(5);
+        var ma = new MovingAverage(5);
 
         // Act & Assert
         Assert.Equal(2.0, ma.Next(2));           // [2] -> 2/1
@@ -211,7 +211,7 @@ public class QueuesTests
     public void MovingAverage_DecimalPrecision_ReturnsCorrectAverage()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(3);
+        var ma = new MovingAverage(3);
 
         // Act & Assert
         Assert.Equal(1.0, ma.Next(1));
@@ -224,7 +224,7 @@ public class QueuesTests
     public void MovingAverage_RepeatedValues_HandlesCorrectly()
     {
         // Arrange
-        var ma = new Queues.MovingAverage(4);
+        var ma = new MovingAverage(4);
 
         // Act & Assert
         Assert.Equal(5.0, ma.Next(5));           // [5] -> 5/1

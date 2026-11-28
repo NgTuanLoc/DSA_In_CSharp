@@ -62,4 +62,18 @@ public class CoinChangeTests
 
         Assert.Equal(expected, result);
     }
+
+    /// <summary>
+    /// Tests the top-down (memoized) approach agrees with the bottom-up one.
+    /// </summary>
+    [Theory]
+    [InlineData(new[] { 1, 2, 5 }, 11, 3)]
+    [InlineData(new[] { 2 }, 3, -1)]
+    [InlineData(new[] { 1 }, 0, 0)]
+    [InlineData(new[] { 186, 419, 83, 408 }, 6249, 20)]
+    public void CoinChangeTopDown_AgreesWithBottomUp(int[] coins, int amount, int expected)
+    {
+        Assert.Equal(expected, new CoinChangeSolution().CoinChangeTopDown(coins, amount));
+        Assert.Equal(expected, CoinChangeSolution.CoinChangeBottomUp(coins, amount));
+    }
 }

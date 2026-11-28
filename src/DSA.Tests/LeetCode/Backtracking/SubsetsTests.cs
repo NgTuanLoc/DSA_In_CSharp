@@ -11,7 +11,7 @@ public class SubsetsTests
     [Fact]
     public void Subsets_ThreeElements_ReturnsEightSubsets()
     {
-        var result = Subsets_Solution.Subsets([1, 2, 3]);
+        var result = Generation.Subsets([1, 2, 3]);
 
         Assert.Equal(8, result.Count);
         Assert.Contains(result, s => s.Count == 0);
@@ -30,7 +30,7 @@ public class SubsetsTests
     [Fact]
     public void Subsets_EmptyArray_ReturnsOneEmptySubset()
     {
-        var result = Subsets_Solution.Subsets([]);
+        var result = Generation.Subsets([]);
 
         Assert.Single(result);
         Assert.Empty(result[0]);
@@ -42,7 +42,7 @@ public class SubsetsTests
     [Fact]
     public void Subsets_SingleElement_ReturnsTwoSubsets()
     {
-        var result = Subsets_Solution.Subsets([7]);
+        var result = Generation.Subsets([7]);
 
         Assert.Equal(2, result.Count);
         Assert.Contains(result, s => s.Count == 0);
@@ -55,7 +55,7 @@ public class SubsetsTests
     [Fact]
     public void Subsets_FourElements_ReturnsSixteenSubsets()
     {
-        var result = Subsets_Solution.Subsets([1, 2, 3, 4]);
+        var result = Generation.Subsets([1, 2, 3, 4]);
 
         Assert.Equal(16, result.Count);
     }
@@ -66,7 +66,7 @@ public class SubsetsTests
     [Fact]
     public void Subsets_AllSubsets_PreserveInputOrder()
     {
-        var result = Subsets_Solution.Subsets([10, 20, 30]);
+        var result = Generation.Subsets([10, 20, 30]);
 
         Assert.All(result, s =>
         {

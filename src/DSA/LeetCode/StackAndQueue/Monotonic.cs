@@ -1,67 +1,90 @@
 namespace DSA.LeetCode.StackAndQueue;
 
+// Monotonic stack/deque: keep the stored items sorted by popping everything that breaks the order
+// before pushing a new item. Each item is pushed and popped at most once, so the whole pass is O(n).
 public static class Monotonic
 {
-    // https://leetcode.com/problems/daily-temperatures/description/
+    // https://leetcode.com/problems/daily-temperatures/
     public static int[] DailyTemperatures(int[] temperatures)
     {
-        var n = temperatures.Length;
-        var result = new int[n];
-        Array.Clear(result, 0, n);
-        var stack = new Stack<int>();
+        var result = new int[temperatures.Length];
+        Stack<int> stack = new(); // indices of days still waiting for a warmer day (temperatures decreasing)
 
-        for (var i = 0; i < n; i++)
+        for (var i = 0; i < temperatures.Length; i++)
         {
             while (stack.Count != 0 && temperatures[stack.Peek()] < temperatures[i])
             {
                 var j = stack.Pop();
                 result[j] = i - j;
             }
+
             stack.Push(i);
         }
 
         return result;
     }
 
-    // https://leetcode.com/problems/sliding-window-maximum/description/
+    // https://leetcode.com/problems/sliding-window-maximum/
     public static int[] MaxSlidingWindow(int[] nums, int k)
     {
-        var n = nums.Length;
-        var queue = new List<int>();
-        var result = new List<int>();
+        List<int> deque = []; // indices whose values are decreasing; deque[0] is the window maximum
+        List<int> result = [];
 
-        for (int i = 0; i < n; i++)
+        for (var i = 0; i < nums.Length; i++)
         {
-            // maintain monotonic decreasing.
-            // all elements in the deque smaller than the current one
-            // have no chance of being the maximum, so get rid of them
-            while (queue.Count != 0 && nums[queue[^1]] < nums[i])
+            // Smaller values in front of nums[i] can never be the maximum again.
+            while (deque.Count != 0 && nums[deque[^1]] < nums[i])
             {
-                queue.RemoveAt(queue.Count - 1);
+                deque.RemoveAt(deque.Count - 1);
             }
 
-            queue.Add(i);
+            deque.Add(i);
 
-            // queue[0] is the index of the maximum element.
-            // if queue[0] + k == i, then it is outside the window
-            if (queue[0] + k == i)
+            // The maximum slid out of the window on the left.
+            if (deque[0] + k == i)
             {
-                queue.RemoveAt(0);
+                deque.RemoveAt(0);
             }
 
-            // only add to the answer once our window has reached size k
+            // Only record once the first full window has been seen.
             if (i >= k - 1)
             {
-                result.Add(nums[queue[0]]);
+                result.Add(nums[deque[0]]);
             }
         }
 
         return [.. result];
     }
 
-    // https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/
+    // https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/
     public static int LongestSubarray(int[] nums, int limit)
     {
-        return 1;
+        // Two monotonic deques of values: maxDeque is decreasing (front = window max),
+        // minDeque is increasing (front = window min).
+        // ponytail: List.RemoveAt(0) is O(n), so the worst case is O(n^2); use LinkedList<int> (O(1) at both ends) for large inputs.
+        List<int> maxDeque = [];
+        List<int> minDeque = [];
+        var left = 0;
+        var answer = 0;
+
+        for (var right = 0; right < nums.Length; right++)
+        {
+            while (maxDeque.Count != 0 && maxDeque[^1] < nums[right]) maxDeque.RemoveAt(maxDeque.Count - 1);
+            while (minDeque.Count != 0 && minDeque[^1] > nums[right]) minDeque.RemoveAt(minDeque.Count - 1);
+            maxDeque.Add(nums[right]);
+            minDeque.Add(nums[right]);
+
+            // Shrink from the left until max - min fits within the limit again.
+            while (maxDeque[0] - minDeque[0] > limit)
+            {
+                if (maxDeque[0] == nums[left]) maxDeque.RemoveAt(0);
+                if (minDeque[0] == nums[left]) minDeque.RemoveAt(0);
+                left++;
+            }
+
+            answer = Math.Max(answer, right - left + 1);
+        }
+
+        return answer;
     }
 }

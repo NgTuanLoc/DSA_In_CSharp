@@ -244,7 +244,7 @@ public class KthLargestTests
         var kthLargest = new KthLargest(k, nums);
         var result = kthLargest.Add(3);
 
-        Assert.NotNull(result);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -258,7 +258,7 @@ public class KthLargestTests
         kthLargest.Add(5);
         var result = kthLargest.Add(10);
 
-        Assert.True(result > 0);
+        Assert.Equal(5, result);
     }
 
     [Fact]
@@ -271,7 +271,7 @@ public class KthLargestTests
         kthLargest.Add(3);
         var result = kthLargest.Add(5);
 
-        Assert.True(result > 0);
+        Assert.Equal(3, result);
     }
 
     [Fact]
@@ -284,7 +284,7 @@ public class KthLargestTests
         kthLargest.Add(2);
         var result = kthLargest.Add(5);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public class KthLargestTests
         var kthLargest = new KthLargest(k, nums);
         var result = kthLargest.Add(3);
 
-        Assert.NotNull(result);
+        Assert.Equal(5, result);
     }
 
     [Fact]
@@ -306,6 +306,6 @@ public class KthLargestTests
         var kthLargest = new KthLargest(k, nums);
         var result = kthLargest.Add(-1);
 
-        Assert.NotNull(result);
+        Assert.Equal(-2, result);
     }
 }

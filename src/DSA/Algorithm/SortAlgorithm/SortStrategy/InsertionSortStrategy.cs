@@ -1,18 +1,14 @@
-using System.Diagnostics;
-
 namespace DSA.Algorithm.SortAlgorithm.SortStrategy;
+
 public class InsertionSortStrategy : ISortStrategy
 {
+    // Grow a sorted prefix: shift larger items right, then drop the key into the gap. O(n^2), O(n) when nearly sorted.
     public List<int> GetSortList(List<int> data)
     {
-        var n = data.Count;
-        var stopWatch = new Stopwatch();
-        stopWatch.Start();
-
-        for (int i = 1; i < n; i++)
+        for (var i = 1; i < data.Count; i++)
         {
-            int key = data[i];
-            int j = i - 1;
+            var key = data[i];
+            var j = i - 1;
 
             while (j >= 0 && data[j] > key)
             {
@@ -22,9 +18,7 @@ public class InsertionSortStrategy : ISortStrategy
 
             data[j + 1] = key;
         }
-        stopWatch.Stop();
-        TimeSpan elapsedTime = stopWatch.Elapsed;
-        Console.WriteLine($"[INSERTION SORT] Elapsed Time: {elapsedTime.TotalMicroseconds}");
+
         return data;
     }
 }

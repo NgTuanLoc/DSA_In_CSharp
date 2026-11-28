@@ -1,27 +1,13 @@
-﻿using DSA.LeetCode.ArrayAndString;
-using DSA.LeetCode.Backtracking;
-using DSA.LeetCode.BinarySearch;
-using DSA.LeetCode.DynamicProgramming;
-using DSA.LeetCode.Hashing;
-using DSA.LeetCode.LinkedList;
-using DSA.LeetCode.StackAndQueue;
-using DSA.LeetCode.TreesAndGraphs;
-using DSA.Playground;
+using DSA;
 
-// !LEET CODE
-// ArrayAndStringExample.Run();
-// HashingExample.Run();
-// LinkedListExample.Run();
-// StackAndQueueExample.Run();
-// TreesAndGraphsExample.Run_DFS();
-// TreesAndGraphsExample.Run_BFS();
-// TreesAndGraphsExample.Run_BinarySearchTree();
-// TreesAndGraphsExample.Run_Graph_DFS();
-// TreesAndGraphsExample.Run_Graph_BFS();
-// HeapExample.Run();
-// BinarySearchExample.Run();
-// DynamicProgrammingExample.Run();
-// BacktrackingExample.Run();
+// Runs one demo by name:  dotnet run --project src/DSA -- <name>   (no name runs the playground)
+var name = args.Length > 0 ? args[0] : "playground";
 
-// !PLAYGROUND
-ConsoleApp.Run();
+if (!Demos.All.TryGetValue(name, out var run))
+{
+    Console.WriteLine($"Unknown demo '{name}'. Available: {string.Join(", ", Demos.All.Keys)}");
+    return 1;
+}
+
+run();
+return 0;

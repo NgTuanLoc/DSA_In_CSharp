@@ -1,159 +1,81 @@
-using System.Text;
-
 namespace DSA.LeetCode.StackAndQueue;
 
 public static class Stacks
 {
-    // https://leetcode.com/problems/valid-parentheses/description/
+    // https://leetcode.com/problems/valid-parentheses/
     public static bool IsValid(string s)
     {
-        var matching = new Dictionary<char, char>
-        {
-            { '(', ')' },
-            { '[', ']' },
-            { '{', '}' }
-        };
-        var stack = new Stack<char>();
+        Dictionary<char, char> closing = new() { ['('] = ')', ['['] = ']', ['{'] = '}' };
+        Stack<char> stack = new();
 
-        foreach (var ch in s)
+        foreach (var c in s)
         {
-            if (matching.ContainsKey(ch))
-            {
-                stack.Push(ch);
-            }
-            else
-            {
-                if (stack.Count == 0) return false;
-                matching.TryGetValue(stack.Pop(), out char val);
-                if (val != ch) return false;
-            }
+            if (closing.ContainsKey(c)) stack.Push(c);
+            else if (stack.Count == 0 || closing[stack.Pop()] != c) return false;
         }
 
         return stack.Count == 0;
     }
 
-    // https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/description/
+    // https://leetcode.com/problems/remove-all-adjacent-duplicates-in-string/
     public static string RemoveDuplicates(string s)
     {
-        var stack = new Stack<char>();
+        Stack<char> stack = new();
 
-        foreach (var ch in s)
+        foreach (var c in s)
         {
-            if (stack.Count != 0 && stack.Peek() == ch)
-            {
-                stack.Pop();
-            }
-            else
-            {
-                stack.Push(ch);
-            }
+            if (stack.Count != 0 && stack.Peek() == c) stack.Pop();
+            else stack.Push(c);
         }
 
-        // Convert stack to string (stack is in reverse order)
-        var result = new char[stack.Count];
-        for (int i = stack.Count - 1; i >= 0; i--)
-        {
-            result[i] = stack.Pop();
-        }
-        return new string(result);
+        return new string([.. stack.Reverse()]); // a stack enumerates top first
     }
 
-    // https://leetcode.com/problems/backspace-string-compare/description/
-    public static bool BackspaceCompare(string s, string t)
+    // https://leetcode.com/problems/backspace-string-compare/
+    public static bool BackspaceCompare(string s, string t) => ApplyBackspaces(s).SequenceEqual(ApplyBackspaces(t));
+
+    // The text left after typing s, where '#' is a backspace.
+    private static Stack<char> ApplyBackspaces(string s)
     {
-        var stack = new Stack<char>();
-        var stack1 = new Stack<char>();
+        Stack<char> stack = new();
 
-        for (int i = 0; i < s.Length; i++)
+        foreach (var c in s)
         {
-
-            if (s[i] == '#' && stack.Count != 0)
-            {
-                stack.Pop();
-            }
-
-            if (s[i] != '#')
-            {
-                stack.Push(s[i]);
-            }
+            if (c != '#') stack.Push(c);
+            else if (stack.Count != 0) stack.Pop();
         }
 
-        for (int i = 0; i < t.Length; i++)
-        {
-            if (t[i] == '#' && stack1.Count != 0)
-            {
-                stack1.Pop();
-            }
-
-            if (t[i] != '#')
-            {
-                stack1.Push(t[i]);
-            }
-        }
-
-        if (stack.Count != stack1.Count) return false;
-
-        while (stack.Count != 0)
-        {
-            if (stack.Pop() != stack1.Pop()) return false;
-        }
-
-        return true;
+        return stack;
     }
 
-    // https://leetcode.com/problems/simplify-path/description/
+    // https://leetcode.com/problems/simplify-path/
     public static string SimplifyPath(string path)
     {
-        var arr = path.Split('/');
-        var stack = new Stack<string>();
+        Stack<string> stack = new();
 
-        foreach (var item in arr)
+        foreach (var part in path.Split('/'))
         {
-            if (item == "" || item == ".") continue;
-            if (item == "..")
-            {
-                if (stack.Count == 0) continue;
-                stack.Pop();
-            }
-            else
-            {
-                stack.Push(item);
-            }
+            if (part is "" or ".") continue;
+
+            if (part != "..") stack.Push(part);
+            else if (stack.Count != 0) stack.Pop();
         }
 
-        var result = new string[stack.Count];
-
-        for (int i = result.Length - 1; i >= 0; i--)
-        {
-            result[i] = stack.Pop();
-        }
-
-        return "/" + string.Join('/', result);
+        return "/" + string.Join('/', stack.Reverse());
     }
 
     // https://leetcode.com/problems/make-the-string-great/
     public static string MakeGood(string s)
     {
-        var stack = new Stack<char>();
+        Stack<char> stack = new();
 
-        foreach (var item in s)
+        foreach (var c in s)
         {
-            if (stack.Count != 0 && Math.Abs(stack.Peek() - item) == 32)
-            {
-                stack.Pop();
-            }
-            else
-            {
-                stack.Push(item);
-            }
+            // 'a' and 'A' differ by exactly 32 in ASCII.
+            if (stack.Count != 0 && Math.Abs(stack.Peek() - c) == 32) stack.Pop();
+            else stack.Push(c);
         }
 
-        var result = new char[stack.Count];
-        for (int i = stack.Count - 1; i >= 0; i--)
-        {
-            result[i] = stack.Pop();
-        }
-
-        return new string(result);
+        return new string([.. stack.Reverse()]);
     }
 }

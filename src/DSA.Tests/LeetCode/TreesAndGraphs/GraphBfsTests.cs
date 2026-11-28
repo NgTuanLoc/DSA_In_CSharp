@@ -66,7 +66,7 @@ public class ShortestPathBinaryMatrixSolutionTests
         var solution = new ShortestPathBinaryMatrixSolution();
         var result = solution.ShortestPathBinaryMatrix(grid);
 
-        Assert.True(result > 0);
+        Assert.Equal(5, result); // (0,0) (1,0) (2,1) (2,2) (3,3)
     }
 
     [Fact]
@@ -115,7 +115,7 @@ public class AllNodesDistanceKInBinaryTreeTests
     public void DistanceK_KIsZero_ReturnsTarget()
     {
         var root = CreateTree();
-        var target = root.Left;
+        var target = root.Left!;
         var solution = new AllNodesDistanceKInBinaryTree();
         var result = solution.DistanceK(root, target, 0);
 
@@ -127,7 +127,7 @@ public class AllNodesDistanceKInBinaryTreeTests
     public void DistanceK_KExceedsTreeDepth_ReturnsEmpty()
     {
         var root = CreateTree();
-        var target = root.Left;
+        var target = root.Left!;
         var solution = new AllNodesDistanceKInBinaryTree();
         var result = solution.DistanceK(root, target, 10);
 
@@ -173,7 +173,7 @@ public class Matrix01Tests
         var solution = new Matrix01();
         var result = solution.UpdateMatrix(mat);
 
-        Assert.NotNull(result);
+        Assert.Equal(new[] { new[] { 2, 1 }, new[] { 1, 0 } }, result);
     }
 
     [Fact]
@@ -219,7 +219,7 @@ public class ShortestPathInAGridWithObstaclesEliminationTests
         var solution = new ShortestPathInAGridWithObstaclesElimination();
         var result = solution.ShortestPath(grid, k);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -235,7 +235,7 @@ public class ShortestPathInAGridWithObstaclesEliminationTests
         var solution = new ShortestPathInAGridWithObstaclesElimination();
         var result = solution.ShortestPath(grid, k);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -261,8 +261,7 @@ public class ShortestPathInAGridWithObstaclesEliminationTests
         var solution = new ShortestPathInAGridWithObstaclesElimination();
         var result = solution.ShortestPath(grid, k);
 
-        // Returns distance to bottom-right, which is 0 for single cell
-        Assert.True(result >= 0);
+        Assert.Equal(0, result);
     }
 }
 
@@ -370,7 +369,7 @@ public class NearestExitFromEntranceInMazeTests
     }
 }
 
-public class SnakeAndTheLaddersSolutionTests
+public class SnakesAndLaddersSolutionTests
 {
     [Fact]
     public void SnakesAndLadders_SimpleBoard_ReturnsPositiveDistance()
@@ -384,10 +383,10 @@ public class SnakeAndTheLaddersSolutionTests
             new int[] { -1, -1, -1, -1, -1, -1 },
             new int[] { -1, 15, -1, -1, -1, -1 }
         };
-        var solution = new SnakeAndTheLaddersSolution();
+        var solution = new SnakesAndLaddersSolution();
         var result = solution.SnakesAndLadders(board);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -398,10 +397,10 @@ public class SnakeAndTheLaddersSolutionTests
             new int[] { -1, -1 },
             new int[] { -1, -1 }
         };
-        var solution = new SnakeAndTheLaddersSolution();
+        var solution = new SnakesAndLaddersSolution();
         var result = solution.SnakesAndLadders(board);
 
-        Assert.True(result > 0);
+        Assert.Equal(1, result);
     }
 
     [Fact]
@@ -413,10 +412,10 @@ public class SnakeAndTheLaddersSolutionTests
             new int[] { -1, -1, -1 },
             new int[] { -1, -1, -1 }
         };
-        var solution = new SnakeAndTheLaddersSolution();
+        var solution = new SnakesAndLaddersSolution();
         var result = solution.SnakesAndLadders(board);
 
-        Assert.True(result > 0);
+        Assert.Equal(2, result); // 1 -> 3 -> 9
     }
 
     [Fact]
@@ -427,9 +426,9 @@ public class SnakeAndTheLaddersSolutionTests
             new int[] { -1, -1 },
             new int[] { -1, -1 }
         };
-        var solution = new SnakeAndTheLaddersSolution();
+        var solution = new SnakesAndLaddersSolution();
         var result = solution.SnakesAndLadders(board);
 
-        Assert.True(result > 0);
+        Assert.Equal(1, result);
     }
 }

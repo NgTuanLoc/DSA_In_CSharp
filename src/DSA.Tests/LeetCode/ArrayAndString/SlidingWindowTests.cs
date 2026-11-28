@@ -241,8 +241,7 @@ public class SlidingWindowTests
     }
 
     /// <summary>
-    /// Test: Verify correct behavior with all negative numbers.
-    /// Note: Implementation divides by 4 instead of k.
+    /// Test: Verify correct behavior with all negative numbers and a window smaller than 4.
     /// </summary>
     [Fact]
     public void FindMaxAverage_WithAllNegativeNumbers_ReturnsMaxAverage()
@@ -250,7 +249,7 @@ public class SlidingWindowTests
         // Arrange
         var nums = new int[] { -1, -2, -3, -4 };
         var k = 2;
-        var expected = -0.75; // (-1 + -2) / 4 due to implementation bug
+        var expected = -1.5; // (-1 + -2) / 2
 
         // Act
         var result = SlidingWindow.FindMaxAverage(nums, k);
