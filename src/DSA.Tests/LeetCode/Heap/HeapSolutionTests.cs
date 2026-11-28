@@ -1,4 +1,4 @@
-using DSA;
+using DSA.LeetCode.Heap;
 
 namespace DSA.Tests.LeetCode.Heap;
 
@@ -37,7 +37,7 @@ public class HeapSolutionTests
         var stones = new int[] { 3, 7, 3, 1 };
         var result = HeapSolution.LastStoneWeight(stones);
 
-        Assert.True(result >= 0);
+        Assert.Equal(0, result);
     }
 
     [Fact]
@@ -46,7 +46,7 @@ public class HeapSolutionTests
         var stones = new int[] { 1, 3, 5, 4, 2 };
         var result = HeapSolution.LastStoneWeight(stones);
 
-        Assert.True(result >= 0);
+        Assert.Equal(1, result);
     }
 
     [Fact]
@@ -55,7 +55,7 @@ public class HeapSolutionTests
         var nums = new int[] { 5, 19, 8, 1 };
         var result = HeapSolution.HalveArray(nums);
 
-        Assert.True(result > 0);
+        Assert.Equal(3, result);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class HeapSolutionTests
         var nums = new int[] { 1, 1, 1, 1 };
         var result = HeapSolution.HalveArray(nums);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public class HeapSolutionTests
         var nums = new int[] { 100, 100, 100, 100 };
         var result = HeapSolution.HalveArray(nums);
 
-        Assert.True(result > 0);
+        Assert.Equal(4, result);
     }
 
     [Fact]
@@ -92,8 +92,8 @@ public class HeapSolutionTests
         var k = 2;
         var result = HeapSolution.MinStoneSum(piles, k);
 
-        // Sum starts at 4+3+6+8+5 = 26
-        Assert.True(result < 26);
+        // 26 -> 8 becomes 4 (22) -> 6 becomes 3 (19)
+        Assert.Equal(19, result);
     }
 
     [Fact]
@@ -113,7 +113,7 @@ public class HeapSolutionTests
         var k = 2;
         var result = HeapSolution.MinStoneSum(piles, k);
 
-        Assert.True(result < 10);
+        Assert.Equal(3, result); // 10 -> 5 -> 3
     }
 
     [Fact]
@@ -142,7 +142,7 @@ public class HeapSolutionTests
         var sticks = new int[] { 2, 4, 3 };
         var result = HeapSolution.ConnectSticks(sticks);
 
-        Assert.True(result > 0);
+        Assert.Equal(14, result);
     }
 
     [Fact]
@@ -169,7 +169,7 @@ public class HeapSolutionTests
         var sticks = new int[] { 1, 2, 5, 10, 35, 89, 221 };
         var result = HeapSolution.ConnectSticks(sticks);
 
-        Assert.True(result > 0);
+        Assert.Equal(587, result);
     }
 
     [Fact]
@@ -178,6 +178,6 @@ public class HeapSolutionTests
         var sticks = new int[] { 3, 3, 3, 3 };
         var result = HeapSolution.ConnectSticks(sticks);
 
-        Assert.True(result > 0);
+        Assert.Equal(24, result);
     }
 }

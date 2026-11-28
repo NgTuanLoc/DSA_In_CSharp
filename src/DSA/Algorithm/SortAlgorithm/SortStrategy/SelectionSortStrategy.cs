@@ -1,29 +1,22 @@
-using System.Diagnostics;
-
 namespace DSA.Algorithm.SortAlgorithm.SortStrategy;
+
 public class SelectionSortStrategy : ISortStrategy
 {
+    // Find the smallest remaining item and swap it into position i. O(n^2).
     public List<int> GetSortList(List<int> data)
     {
-        var stopWatch = new Stopwatch();
-        stopWatch.Start();
-        int n = data.Count;
-
-        for (int i = 0; i < n - 1; i++)
+        var n = data.Count;
+        for (var i = 0; i < n - 1; i++)
         {
             var minIndex = i;
-            for (int j = i + 1; j < n; j++)
+            for (var j = i + 1; j < n; j++)
             {
-                if (data[minIndex] > data[j])
-                {
-                    minIndex = j;
-                }
+                if (data[j] < data[minIndex]) minIndex = j;
             }
-            (data[minIndex], data[i]) = (data[i], data[minIndex]);
+
+            (data[i], data[minIndex]) = (data[minIndex], data[i]);
         }
-        stopWatch.Stop();
-        TimeSpan elapsedTime = stopWatch.Elapsed;
-        Console.WriteLine($"[SELECTION SORT] Elapsed Time: {elapsedTime.TotalMicroseconds}");
+
         return data;
     }
 }

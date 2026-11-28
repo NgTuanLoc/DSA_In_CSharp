@@ -1,19 +1,22 @@
-namespace DSA_In_CSharp.Algorithm.SearchAlgorithm;
+namespace DSA.Algorithm.SearchAlgorithm;
+
 public static class BinarySearch
 {
-    public static int? Sort(List<int> data, int target)
+    // Returns the index of target in the sorted data, or -1 when it is absent. O(log n).
+    public static int Search(IReadOnlyList<int> data, int target)
     {
-        var start = 0;
-        var end = data.Count - 1;
-        var mid = (int)Math.Floor((double)(start + end) / 2);
+        var left = 0;
+        var right = data.Count - 1;
 
-        while (mid != 0 && start < end)
+        while (left <= right)
         {
+            var mid = left + (right - left) / 2;
+
             if (data[mid] == target) return mid;
-            if (data[mid] < target) start = mid + 1;
-            if (data[mid] > target) end = mid - 1;
-            mid = (int)Math.Floor((double)(start + end) / 2);
+            if (data[mid] < target) left = mid + 1;
+            else right = mid - 1;
         }
+
         return -1;
     }
 }

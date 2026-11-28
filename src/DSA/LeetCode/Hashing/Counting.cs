@@ -1,33 +1,27 @@
-﻿namespace DSA.LeetCode.Hashing;
+namespace DSA.LeetCode.Hashing;
 
-public class Counting
+// Counting: a hash map from item to frequency, built with counts[x] = counts.GetValueOrDefault(x) + 1.
+public static class Counting
 {
+    // Example 1: Find the length of the longest substring of s that contains at most k distinct characters.
+    // e.g. s = "eceba", k = 2 -> 3 ("ece").
     public static int FindLongestSubstring(string s, int k)
     {
-        // Example 1: You are given a string s and an integer k. Find the length of the longest substring that contains at most k distinct characters.
-        // For example, given s = "eceba" and k = 2, return 3. The longest substring with at most 2 distinct characters is "ece".
-
-        Dictionary<char, int> table = [];
+        Dictionary<char, int> counts = [];
         var answer = 0;
         var left = 0;
 
         for (var right = 0; right < s.Length; right++)
         {
-            if (table.ContainsKey(s[right]))
-            {
-                table[s[right]] += 1;
-            }
-            else
-            {
-                table[s[right]] = 1;
-            }
+            counts[s[right]] = counts.GetValueOrDefault(s[right]) + 1;
 
-            while (table.Keys.Count > k)
+            while (counts.Count > k)
             {
-                table[s[left]] -= 1;
-                if (table[s[left]] == 0) table.Remove(s[left]);
+                counts[s[left]]--;
+                if (counts[s[left]] == 0) counts.Remove(s[left]);
                 left++;
             }
+
             answer = Math.Max(answer, right - left + 1);
         }
 
@@ -37,63 +31,46 @@ public class Counting
     public static IList<int> Intersection(int[][] nums)
     {
         // https://leetcode.com/problems/intersection-of-multiple-arrays/
-        List<int> result = [];
-        Dictionary<int, int> table = [];
-        var n = nums.Length;
+        // Each array holds distinct values, so a value is in every array exactly when its count equals nums.Length.
+        Dictionary<int, int> counts = [];
 
-        for (var i = 0; i < nums[0].Length; i++)
+        foreach (var array in nums)
         {
-            table.Add(nums[0][i], 1);
-        }
-
-        for (var i = 1; i < nums.Length; i++)
-        {
-            var list = nums[i];
-            foreach (var item in list)
+            foreach (var num in array)
             {
-                if (table.ContainsKey(item)) table[item] += 1;
+                counts[num] = counts.GetValueOrDefault(num) + 1;
             }
         }
 
-        result.AddRange(table.Keys.Where(key => table[key] == n));
-
-        result.Sort();
-
-        return result;
+        return [.. counts.Where(entry => entry.Value == nums.Length).Select(entry => entry.Key).Order()];
     }
 
     public static bool AreOccurrencesEqual(string s)
     {
-        // https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/description/
-        Dictionary<char, int> table = [];
+        // https://leetcode.com/problems/check-if-all-characters-have-equal-number-of-occurrences/
+        Dictionary<char, int> counts = [];
 
-        foreach (var c in s.Where(c => !table.TryAdd(c, 1)))
+        foreach (var c in s)
         {
-            table[c] += 1;
+            counts[c] = counts.GetValueOrDefault(c) + 1;
         }
 
-        var temp = table[s[0]];
-
-        return table.Keys.All(key => table[key] == temp);
+        return counts.Values.Distinct().Count() == 1;
     }
+
     public static int SubArraySum(int[] nums, int k)
     {
-        // https://leetcode.com/problems/subarray-sum-equals-k/description/
+        // https://leetcode.com/problems/subarray-sum-equals-k/
+        // prefixCounts[p] = how many prefixes summed to p; a subarray ending here sums to k when curr - k was a prefix.
+        Dictionary<int, int> prefixCounts = new() { [0] = 1 };
         var answer = 0;
         var curr = 0;
-        Dictionary<int, int> table = [];
-        table.Add(0, 1);
 
-        foreach (var t in nums)
+        foreach (var num in nums)
         {
-            curr += t;
-            if (table.ContainsKey(curr - k))
-            {
-                answer += table[curr - k];
-            }
-
-            if (table.TryAdd(curr, 1)) continue;
-            table[curr] += 1;
+            curr += num;
+            answer += prefixCounts.GetValueOrDefault(curr - k);
+            prefixCounts[curr] = prefixCounts.GetValueOrDefault(curr) + 1;
         }
 
         return answer;
@@ -102,21 +79,16 @@ public class Counting
     public static int NumberOfSubArrays(int[] nums, int k)
     {
         // https://leetcode.com/problems/count-number-of-nice-subarrays/
+        // Same as SubArraySum, where the prefix counts odd numbers instead of summing values.
+        Dictionary<int, int> prefixCounts = new() { [0] = 1 };
         var answer = 0;
         var curr = 0;
-        Dictionary<int, int> table = [];
-        table.Add(0, 1);
 
-        foreach (var t in nums)
+        foreach (var num in nums)
         {
-            curr += t % 2;
-            if (table.ContainsKey(curr - k))
-            {
-                answer += table[curr - k];
-            }
-
-            if (table.TryAdd(curr, 1)) continue;
-            table[curr] += 1;
+            curr += num % 2;
+            answer += prefixCounts.GetValueOrDefault(curr - k);
+            prefixCounts[curr] = prefixCounts.GetValueOrDefault(curr) + 1;
         }
 
         return answer;
@@ -124,94 +96,72 @@ public class Counting
 
     public static IList<IList<int>> FindWinners(int[][] matches)
     {
-        // https://leetcode.com/problems/find-players-with-zero-or-one-losses/description/
-        Dictionary<int, int> tableHistoryAboutLossMatches = [];
-        IList<IList<int>> result = [[], []];
+        // https://leetcode.com/problems/find-players-with-zero-or-one-losses/
+        Dictionary<int, int> losses = [];
 
         foreach (var match in matches)
         {
-            var winner = match[0];
-            var loser = match[1];
-
-            if (!tableHistoryAboutLossMatches.TryAdd(loser, 1))
-            {
-                tableHistoryAboutLossMatches[loser] += 1;
-            }
-
-            tableHistoryAboutLossMatches.TryAdd(winner, 0);
+            losses.TryAdd(match[0], 0);
+            losses[match[1]] = losses.GetValueOrDefault(match[1]) + 1;
         }
 
-        List<int> sortedPlayerList = [.. tableHistoryAboutLossMatches.Keys];
-        sortedPlayerList.Sort();
-
-        foreach (var player in sortedPlayerList)
-        {
-            if (tableHistoryAboutLossMatches[player] == 0) result[0].Add(player);
-            if (tableHistoryAboutLossMatches[player] == 1) result[1].Add(player);
-        }
-        return result;
+        var players = losses.Keys.Order().ToList();
+        return [[.. players.Where(player => losses[player] == 0)], [.. players.Where(player => losses[player] == 1)]];
     }
 
     public static int LargestUniqueNumber(int[] nums)
     {
-        // https://leetcode.com/problems/largest-unique-number/description/
-        Dictionary<int, int> table = [];
+        // https://leetcode.com/problems/largest-unique-number/
+        Dictionary<int, int> counts = [];
 
-        foreach (var item in nums)
+        foreach (var num in nums)
         {
-            if (table.TryAdd(item, 1)) continue;
-            table[item] += 1;
-            continue;
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        return table.Keys.Where(key => table[key] == 1).Prepend(-1).Max();
+        return counts.Where(entry => entry.Value == 1).Select(entry => entry.Key).DefaultIfEmpty(-1).Max();
     }
 
     public static int MaxNumberOfBalloons(string text)
     {
         // https://leetcode.com/problems/maximum-number-of-balloons/
-        Dictionary<char, int> table = [];
+        Dictionary<char, int> counts = [];
 
-        foreach (var c in text.Where(c => !table.TryAdd(c, 1)))
+        foreach (var c in text)
         {
-            table[c] += 1;
-            continue;
+            counts[c] = counts.GetValueOrDefault(c) + 1;
         }
 
+        // Spell "balloon" with the remaining letters until one runs out.
         var result = 0;
-        const string s = "balloon";
-
         while (true)
         {
-            foreach (var c in s)
+            foreach (var c in "balloon")
             {
-                if (!table.TryGetValue(c, out var value) || value == 0) return result;
-                table[c] -= 1;
+                if (counts.GetValueOrDefault(c) == 0) return result;
+                counts[c]--;
             }
+
             result++;
         }
     }
 
     public static int FindMaxLength(int[] nums)
     {
-        // https://leetcode.com/problems/contiguous-array/description/
+        // https://leetcode.com/problems/contiguous-array/
+        // Treat 0 as -1: a subarray is balanced when the running count returns to a value seen before.
+        Dictionary<int, int> firstIndex = new() { [0] = -1 };
         var result = 0;
         var count = 0;
-        Dictionary<int, int> table = [];
-        table.Add(0, -1);
 
         for (var i = 0; i < nums.Length; i++)
         {
             count += nums[i] == 0 ? -1 : 1;
-            if (table.TryGetValue(count, out int value))
-            {
-                result = Math.Max(result, i - value);
-            }
-            else
-            {
-                table.Add(count, i);
-            }
+
+            if (firstIndex.TryGetValue(count, out var index)) result = Math.Max(result, i - index);
+            else firstIndex[count] = i;
         }
+
         return result;
     }
 }

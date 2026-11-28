@@ -1,52 +1,47 @@
 namespace DSA.DataStructure;
-interface IHashTable
-{
-    void Set(string key, string value);
-    List<string> Get(string key);
-}
 
-public class HashTable : IHashTable
+// String-to-string hash table using separate chaining: each bucket keeps the (key, value)
+// pairs whose keys hash to it, so colliding keys never overwrite each other.
+// The other classic collision strategy is linear probing: on a collision, try the next free slot.
+public class HashTable(int size = 100)
 {
-    private readonly int _size;
-    private readonly List<string>[] _keyMap;
-    public HashTable(int size = 100)
-    {
-        _size = size;
-        _keyMap = new List<string>[_size];
-    }
+    private readonly List<(string Key, string Value)>?[] _buckets = new List<(string Key, string Value)>?[size];
+
+    // Adds the key, or replaces its value when it already exists.
     public void Set(string key, string value)
     {
-        var index = Hash(key);
-        if (_keyMap[index] == null)
-        {
-            _keyMap[index] = new List<string>();
-        }
-        _keyMap[index].Add(value);
+        var bucket = _buckets[Hash(key, _buckets.Length)] ??= [];
+        var index = bucket.FindIndex(entry => entry.Key == key);
+
+        if (index >= 0) bucket[index] = (key, value);
+        else bucket.Add((key, value));
     }
-    public List<string> Get(string key)
+
+    // Returns the value stored for key, or null when the key is absent.
+    public string? Get(string key)
     {
-        var value = new List<string>();
-        var index = Hash(key);
-        if (_keyMap[index] != null)
+        var bucket = _buckets[Hash(key, _buckets.Length)];
+        if (bucket == null) return null;
+
+        foreach (var entry in bucket)
         {
-            value = _keyMap[index];
+            if (entry.Key == key) return entry.Value;
         }
-        return value;
+
+        return null;
     }
-    public static int Hash(string key, int size = 100)
+
+    // Polynomial rolling hash over (at most) the first 100 characters, mapped into [0, size).
+    public static int Hash(string key, int size)
     {
+        const int prime = 31;
         var total = 0;
-        var salt = 31;
+
         for (var i = 0; i < Math.Min(key.Length, 100); i++)
         {
-            ushort unicodeValue = Convert.ToUInt16(key[i]);
-            total = (total * salt + unicodeValue) % size;
+            total = (total * prime + key[i]) % size;
         }
 
         return total;
     }
 }
-
-// Handling collision
-// - Separate Chaining (array, linked list)
-// - Linear Probing (check if exist => if exist => store next index)

@@ -1,52 +1,25 @@
-﻿namespace DSA.LeetCode.ArrayAndString;
+namespace DSA.LeetCode.ArrayAndString;
 
-//  TIPS
-//  =========================== Sliding the window ===========================
-//  function fn(nums, k):
-//  left = 0
-//  curr = 0
-//  answer = 0
-//  for (int right = 0; right < nums.length; right++):
-//    curr += nums[right]
-//    while (curr > k):
-//        curr -= nums[left]
-//        left++
-//    answer = max(answer, right - left + 1)
-//return answer
-
-//function fn(arr):
-//    left = 0
-//    for (int right = 0; right<arr.length; right++):
-//        Do some logic to "add" element at arr[right] to window
-
-//        while WINDOW_IS_INVALID:
-//            Do some logic to "remove" element at arr[left] from the window
-//            left++
-
-//        Do some logic to update the answer
-
-//  =========================== Count number of sub-arrays ===========================
-//You can fix the right bound and then choose any value between left and right inclusive for the left bound.Therefore, the number of valid windows ending at index right is equal to the size of the window, which we know is right - left + 1
-
-//  =========================== Fixed window size ===========================
-//function fn(arr, k):
-//    curr = some data to track the window
-
-//    // build the first window
-//    for (int i = 0; i<k; i++)
-//        Do something with curr or other variables to build the first window
-
-//    ans = answer variable, probably equal to curr here depending on the problem
-//    for (int i = k; i<arr.length; i++)
-//        Add arr[i] to window
-//        Remove arr[i - k] from window
-//        Update ans
-
-//    return ans
-
+// Sliding window templates.
+//
+// Variable-size window:
+//   left = 0
+//   for right in 0..n-1:
+//       add nums[right] to the window
+//       while the window is invalid:
+//           remove nums[left] from the window; left++
+//       update the answer, e.g. with the window length right - left + 1
+//
+// Counting subarrays: fix the right bound; every left bound in [left, right] gives a valid window,
+// so exactly right - left + 1 valid windows end at index right.
+//
+// Fixed-size window of length k:
+//   build the first window from nums[0..k-1]
+//   for i in k..n-1: add nums[i], remove nums[i - k], update the answer
 public static class SlidingWindow
 {
-    // Example 1: Given an array of positive integers nums and an integer k, find the length of the longest subarray whose sum is less than or equal to k. This is the problem we have been talking about above. We will now formally solve it.
+    // Example 1: Given an array of positive integers nums and an integer k,
+    // find the length of the longest subarray whose sum is less than or equal to k.
     public static int FindMaxLengthOfTheSubArraySmallerThanK(List<int> nums, int k)
     {
         var left = 0;
@@ -62,26 +35,28 @@ public static class SlidingWindow
                 curr -= nums[left];
                 left++;
             }
+
             answer = Math.Max(answer, right - left + 1);
         }
 
         return answer;
     }
 
+    // Example 2: Given a binary string s, find the length of the longest substring
+    // that contains at most one '0' (i.e. flip at most one '0' to get all '1's).
     public static int FindTheLongestLengthOfSubStringThatContainOnlyOne(string s)
     {
         var answer = 0;
         var left = 0;
-        // Number of '0' in the subArray
-        var curr = 0;
+        var zeros = 0;
 
         for (var right = 0; right < s.Length; right++)
         {
-            if (s[right] == '0') curr++;
+            if (s[right] == '0') zeros++;
 
-            while (curr > 1)
+            while (zeros > 1)
             {
-                if (s[left] == '0') curr--;
+                if (s[left] == '0') zeros--;
                 left++;
             }
 
@@ -91,10 +66,10 @@ public static class SlidingWindow
         return answer;
     }
 
-    // !Number of SubArrays
+    // Counting subarrays
     public static int NumSubArrayProductLessThanK(List<int> nums, int k)
     {
-        // https://leetcode.com/problems/subarray-product-less-than-k/description/
+        // https://leetcode.com/problems/subarray-product-less-than-k/
         if (k <= 1) return 0;
 
         var answer = 0;
@@ -117,8 +92,8 @@ public static class SlidingWindow
         return answer;
     }
 
-    // !Fixed Window Size
-    // *Given an integer array nums and an integer k, find the sum of the SubArray with the largest sum whose length is k.
+    // Fixed window size
+    // Given an integer array nums and an integer k, find the sum of the subarray with the largest sum whose length is k.
     public static int FindBestSubArray(List<int> nums, int k)
     {
         var curr = 0;
@@ -141,10 +116,10 @@ public static class SlidingWindow
 
     public static double FindMaxAverage(int[] nums, int k)
     {
-        //https://leetcode.com/problems/maximum-average-subarray-i/description/
+        // https://leetcode.com/problems/maximum-average-subarray-i/
         double curr = 0;
 
-        for (int i = 0; i < k; i++)
+        for (var i = 0; i < k; i++)
         {
             curr += nums[i];
         }
@@ -156,44 +131,39 @@ public static class SlidingWindow
             result = Math.Max(result, curr);
         }
 
-        return result / 4;
+        return result / k;
     }
 
     public static int LongestOnes(int[] nums, int k)
     {
-        //https://leetcode.com/problems/max-consecutive-ones-iii/description/
+        // https://leetcode.com/problems/max-consecutive-ones-iii/
         var result = 0;
-        var currentNumberOfK = 0;
+        var zeros = 0;
         var left = 0;
 
-        for (int right = 0; right < nums.Length; right++)
+        for (var right = 0; right < nums.Length; right++)
         {
-            if (nums[right] == 0)
-            {
-                currentNumberOfK++;
-            }
+            if (nums[right] == 0) zeros++;
 
-            while (currentNumberOfK > k)
+            while (zeros > k)
             {
-                if (nums[left] == 0)
-                {
-                    currentNumberOfK--;
-                }
+                if (nums[left] == 0) zeros--;
                 left++;
             }
+
             result = Math.Max(result, right - left + 1);
         }
 
         return result;
     }
 
-    // !Exercises
+    // Exercises
     public static int MinSubArrayLen(int target, int[] nums)
     {
         // https://leetcode.com/problems/minimum-size-subarray-sum/
         var curr = 0;
         var left = 0;
-        var answer = nums.Length + 1;
+        var answer = int.MaxValue;
 
         for (var right = 0; right < nums.Length; right++)
         {
@@ -206,70 +176,53 @@ public static class SlidingWindow
             }
         }
 
-        return answer == nums.Length + 1 ? 0 : answer;
+        return answer == int.MaxValue ? 0 : answer;
     }
 
     public static int MaxVowels(string s, int k)
     {
-        // https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/submissions/1186382760/
+        // https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/
         var curr = 0;
-        var left = 0;
 
         for (var i = 0; i < k; i++)
         {
-            curr += IsVowel(s[i]);
+            if (IsVowel(s[i])) curr++;
         }
-        var answer = curr;
 
+        var answer = curr;
         for (var right = k; right < s.Length; right++)
         {
             if (curr == k) return k;
-            curr -= IsVowel(s[left]);
-            curr += IsVowel(s[right]);
-            left++;
+            if (IsVowel(s[right - k])) curr--;
+            if (IsVowel(s[right])) curr++;
             answer = Math.Max(answer, curr);
         }
 
         return answer;
     }
 
-    private static int IsVowel(char ch)
-    {
-        // Convert the character to lowercase for easier comparison
-        ch = char.ToLower(ch);
-
-        // Check if the character is a vowel
-        return ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u' ? 1 : 0;
-    }
+    private static bool IsVowel(char ch) => "aeiou".Contains(char.ToLowerInvariant(ch));
 
     public static int EqualSubstring(string s, string t, int maxCost)
     {
-        //    https://leetcode.com/problems/get-equal-substrings-within-budget/
+        // https://leetcode.com/problems/get-equal-substrings-within-budget/
         var answer = 0;
-        var curr = 0;
+        var cost = 0;
         var left = 0;
-        var sum = 0;
 
         for (var right = 0; right < s.Length; right++)
         {
-            sum += CalculateDifferenceBetweenCharacters(s[right], t[right]);
-            curr++;
+            cost += Math.Abs(s[right] - t[right]);
 
-            while (sum > maxCost)
+            while (cost > maxCost)
             {
-                sum -= CalculateDifferenceBetweenCharacters(s[left], t[left]);
+                cost -= Math.Abs(s[left] - t[left]);
                 left++;
-                curr--;
             }
 
-            answer = Math.Max(answer, curr);
+            answer = Math.Max(answer, right - left + 1);
         }
 
         return answer;
-    }
-
-    private static int CalculateDifferenceBetweenCharacters(char s, char t)
-    {
-        return Math.Abs(Convert.ToInt32(s) - Convert.ToInt32(t));
     }
 }

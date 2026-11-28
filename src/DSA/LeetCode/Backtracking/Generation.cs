@@ -1,82 +1,79 @@
-﻿namespace DSA.LeetCode.Backtracking;
+namespace DSA.LeetCode.Backtracking;
 
-
-// !https://leetcode.com/problems/permutations/description/
-public class Permutation_Solution
+// Backtracking "generation" problems: build a candidate one choice at a time,
+// record it once it is complete, and undo the last choice before trying the next one.
+public static class Generation
 {
+    // https://leetcode.com/problems/permutations/
     public static IList<IList<int>> Permute(int[] nums)
     {
-        IList<IList<int>> result = [];
-        Backtracking([], result, nums);
+        List<IList<int>> result = [];
+        List<int> current = [];
+        Backtrack();
         return result;
-    }
 
-    private static void Backtracking(List<int> curr, IList<IList<int>> result, int[] nums)
-    {
-        if (curr.Count == nums.Length)
+        void Backtrack()
         {
-            result.Add([.. curr]);
-            return;
-        }
-
-        foreach (var item in nums)
-        {
-            if (!curr.Contains(item))
+            if (current.Count == nums.Length)
             {
-                curr.Add(item);
-                Backtracking(curr, result, nums);
-                curr.RemoveAt(curr.Count - 1);
+                result.Add([.. current]);
+                return;
+            }
+
+            foreach (var num in nums)
+            {
+                if (current.Contains(num)) continue;
+
+                current.Add(num);
+                Backtrack();
+                current.RemoveAt(current.Count - 1);
             }
         }
     }
-}
 
-public class Subsets_Solution
-{
-
+    // https://leetcode.com/problems/subsets/
     public static IList<IList<int>> Subsets(int[] nums)
     {
-        // https://leetcode.com/problems/subsets/
-        IList<IList<int>> result = [];
-        Backtracking([], result, nums, 0);
+        List<IList<int>> result = [];
+        List<int> current = [];
+        Backtrack(0);
         return result;
-    }
 
-    private static void Backtracking(List<int> curr, IList<IList<int>> result, int[] nums, int i)
-    {
-        if (curr.Count > nums.Length) return;
-        result.Add([.. curr]);
-        for (int j = i; j < nums.Length; j++)
+        void Backtrack(int start)
         {
-            curr.Add(nums[j]);
-            Backtracking(curr, result, nums, j + 1);
-            curr.RemoveAt(curr.Count - 1);
+            result.Add([.. current]);
+
+            for (var i = start; i < nums.Length; i++)
+            {
+                current.Add(nums[i]);
+                Backtrack(i + 1);
+                current.RemoveAt(current.Count - 1);
+            }
         }
     }
-}
 
-public class Combination_Solution
-{
+    // https://leetcode.com/problems/combinations/
     public static IList<IList<int>> Combine(int n, int k)
     {
-        IList<IList<int>> result = [];
-        Backtracking([], result, n, k, 1);
+        List<IList<int>> result = [];
+        List<int> current = [];
+        Backtrack(1);
         return result;
-    }
 
-    private static void Backtracking(List<int> curr, IList<IList<int>> result, int n, int k, int i)
-    {
-        if (curr.Count == k)
+        void Backtrack(int start)
         {
-            result.Add([.. curr]);
-            return;
-        }
+            if (current.Count == k)
+            {
+                result.Add([.. current]);
+                return;
+            }
 
-        for (int j = i; j <= n; j++)
-        {
-            curr.Add(j);
-            Backtracking(curr, result, n, k, j + 1);
-            curr.RemoveAt(curr.Count - 1);
+            for (var i = start; i <= n; i++)
+            {
+                current.Add(i);
+                Backtrack(i + 1);
+                current.RemoveAt(current.Count - 1);
+            }
         }
     }
 }

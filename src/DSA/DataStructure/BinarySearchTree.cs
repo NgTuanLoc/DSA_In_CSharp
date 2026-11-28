@@ -1,128 +1,129 @@
 namespace DSA.DataStructure;
-public class Node(int n)
-{
-    public int Value { get; set; } = n;
-    public Node? Left { get; set; } = null;
-    public Node? Right { get; set; } = null;
-}
 
+// Unbalanced binary search tree of unique ints: left subtree < node < right subtree.
 public class BinarySearchTree
 {
-    private Node? _root = null;
+    private sealed class Node(int value)
+    {
+        public int Value { get; } = value;
+        public Node? Left { get; set; }
+        public Node? Right { get; set; }
+    }
 
+    private Node? _root;
+
+    // Duplicates are ignored.
     public void Insert(int value)
     {
-        var newNode = new Node(value);
-        var currentNode = _root;
-
-        if (currentNode == null)
+        if (_root == null)
         {
-            _root = newNode;
+            _root = new Node(value);
             return;
         }
 
+        var current = _root;
         while (true)
         {
-            if (value == currentNode.Value) return;
+            if (value == current.Value) return;
 
-            if (value < currentNode.Value)
+            if (value < current.Value)
             {
-                if (currentNode.Left == null)
+                if (current.Left == null)
                 {
-                    currentNode.Left = newNode;
+                    current.Left = new Node(value);
                     return;
                 }
-                currentNode = currentNode.Left;
+                current = current.Left;
             }
             else
             {
-                if (currentNode.Right == null)
+                if (current.Right == null)
                 {
-                    currentNode.Right = newNode;
+                    current.Right = new Node(value);
                     return;
                 }
-                currentNode = currentNode.Right;
+                current = current.Right;
             }
         }
     }
+
     public bool Find(int value)
     {
-        const bool found = false;
-        var currentNode = _root;
-
-        if (currentNode == null) return false;
-
-        while (currentNode != null)
+        var current = _root;
+        while (current != null)
         {
-            if (value == currentNode.Value) return true;
-            currentNode = value < currentNode.Value ? currentNode.Left : currentNode.Right;
+            if (value == current.Value) return true;
+            current = value < current.Value ? current.Left : current.Right;
         }
 
-        return found;
+        return false;
     }
+
+    // Level by level, left to right.
     public List<int> Bfs()
     {
-        var data = new List<int>();
-        var node = _root;
-        if (node == null) return data;
+        List<int> values = [];
+        if (_root == null) return values;
 
-        var queue = new Queue<Node>();
-        queue.Enqueue(node);
+        Queue<Node> queue = new();
+        queue.Enqueue(_root);
 
         while (queue.Count != 0)
         {
-            var tempNode = queue.Dequeue();
-            data.Add(tempNode.Value);
-            if (tempNode.Left != null) queue.Enqueue(tempNode.Left);
-            if (tempNode.Right != null) queue.Enqueue(tempNode.Right);
+            var node = queue.Dequeue();
+            values.Add(node.Value);
+            if (node.Left != null) queue.Enqueue(node.Left);
+            if (node.Right != null) queue.Enqueue(node.Right);
         }
 
-        return data;
+        return values;
     }
+
+    // Node, then left subtree, then right subtree.
     public List<int> DfsPreOrder()
     {
-        var data = new List<int>();
-        var currentNode = _root;
-        if (currentNode == null) return data;
-
-        TraversePreOrder(data, currentNode);
-
-        return data;
+        List<int> values = [];
+        PreOrder(_root, values);
+        return values;
     }
+
+    // Left subtree, then right subtree, then node.
     public List<int> DfsPostOrder()
     {
-        var data = new List<int>();
-        var currentNode = _root;
-        if (currentNode == null) return data;
-
-        TraversePostOrder(data, currentNode);
-        return data;
+        List<int> values = [];
+        PostOrder(_root, values);
+        return values;
     }
+
+    // Left subtree, then node, then right subtree: yields the values in sorted order.
     public List<int> DfsInOrder()
     {
-        var data = new List<int>();
-        var currentNode = _root;
-        if (currentNode == null) return data;
+        List<int> values = [];
+        InOrder(_root, values);
+        return values;
+    }
 
-        TraverseInOrder(data, currentNode);
-        return data;
-    }
-    private static void TraversePreOrder(List<int> data, Node node)
+    private static void PreOrder(Node? node, List<int> values)
     {
-        data.Add(node.Value);
-        if (node.Left != null) TraversePreOrder(data, node.Left);
-        if (node.Right != null) TraversePreOrder(data, node.Right);
+        if (node == null) return;
+        values.Add(node.Value);
+        PreOrder(node.Left, values);
+        PreOrder(node.Right, values);
     }
-    private static void TraversePostOrder(List<int> data, Node node)
+
+    private static void PostOrder(Node? node, List<int> values)
     {
-        if (node.Left != null) TraversePostOrder(data, node.Left);
-        if (node.Right != null) TraversePostOrder(data, node.Right);
-        data.Add(node.Value);
+        if (node == null) return;
+        PostOrder(node.Left, values);
+        PostOrder(node.Right, values);
+        values.Add(node.Value);
     }
-    private static void TraverseInOrder(List<int> data, Node node)
+
+    private static void InOrder(Node? node, List<int> values)
     {
-        if (node.Left != null) TraverseInOrder(data, node.Left);
-        data.Add(node.Value);
-        if (node.Right != null) TraverseInOrder(data, node.Right);
+        if (node == null) return;
+        InOrder(node.Left, values);
+        values.Add(node.Value);
+        InOrder(node.Right, values);
     }
 }

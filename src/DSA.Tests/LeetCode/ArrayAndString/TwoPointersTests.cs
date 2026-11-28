@@ -81,6 +81,16 @@ public class TwoPointersTests
         // Assert
         Assert.True(result);
     }
+
+    [Theory]
+    [InlineData(new int[0], 5)]
+    [InlineData(new[] { 5 }, 10)]
+    public void CheckForTarget_WithFewerThanTwoElements_ReturnsFalse(int[] list, int target)
+    {
+        var result = TwoPointers.CheckForTarget([.. list], target);
+
+        Assert.False(result);
+    }
     #endregion
 
     #region CombineTwoSortedList Tests

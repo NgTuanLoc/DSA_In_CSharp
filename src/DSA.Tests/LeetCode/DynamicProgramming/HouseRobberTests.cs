@@ -12,9 +12,10 @@ public class HouseRobberTests
     [InlineData(new[] { 1, 2, 3, 1 }, 4)]
     [InlineData(new[] { 2, 7, 9, 3, 1 }, 12)]
     [InlineData(new[] { 2, 1, 1, 2 }, 4)]
+    [InlineData(new[] { 5 }, 5)]
     public void Rob_LeetCodeExamples_ReturnsExpectedSum(int[] nums, int expected)
     {
-        var result = OneDirectionSolution.Rob(nums);
+        var result = HouseRobberSolution.Rob(nums);
 
         Assert.Equal(expected, result);
     }
@@ -25,7 +26,7 @@ public class HouseRobberTests
     [Fact]
     public void RobDPBottomUp_TwoElements_ReturnsMaxValue()
     {
-        var result = OneDirectionSolution.RobDPBottomUp([5, 10]);
+        var result = HouseRobberSolution.RobDPBottomUp([5, 10]);
 
         Assert.Equal(10, result);
     }
@@ -36,7 +37,7 @@ public class HouseRobberTests
     [Fact]
     public void RobDPTopDown_FourElements_ReturnsFour()
     {
-        var solver = new OneDirectionSolution();
+        var solver = new HouseRobberSolution();
         int[] nums = [1, 2, 3, 1];
 
         var result = solver.RobDPTopDown(nums.Length - 1, nums);
@@ -50,7 +51,7 @@ public class HouseRobberTests
     [Fact]
     public void RobDPTopDown_FiveElements_ReturnsTwelve()
     {
-        var solver = new OneDirectionSolution();
+        var solver = new HouseRobberSolution();
         int[] nums = [2, 7, 9, 3, 1];
 
         var result = solver.RobDPTopDown(nums.Length - 1, nums);
@@ -65,10 +66,10 @@ public class HouseRobberTests
     public void AllEntryPoints_OnSameInput_AgreeOnAnswer()
     {
         int[] nums = [2, 7, 9, 3, 1];
-        var solver = new OneDirectionSolution();
+        var solver = new HouseRobberSolution();
 
-        var canonical = OneDirectionSolution.Rob(nums);
-        var bottomUp = OneDirectionSolution.RobDPBottomUp(nums);
+        var canonical = HouseRobberSolution.Rob(nums);
+        var bottomUp = HouseRobberSolution.RobDPBottomUp(nums);
         var topDown = solver.RobDPTopDown(nums.Length - 1, nums);
 
         Assert.Equal(canonical, bottomUp);

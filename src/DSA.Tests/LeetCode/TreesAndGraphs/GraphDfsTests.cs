@@ -21,7 +21,7 @@ public class GraphDfsTests
             [0, 0, 1]
         };
 
-        var solution = new GraphDfsFindCircleNum();
+        var solution = new NumberOfProvinces();
         var result = solution.FindCircleNum(isConnected);
 
         Assert.Equal(2, result);
@@ -40,7 +40,7 @@ public class GraphDfsTests
             [0, 0, 1]
         };
 
-        var solution = new GraphDfsFindCircleNum();
+        var solution = new NumberOfProvinces();
         var result = solution.FindCircleNum(isConnected);
 
         Assert.Equal(3, result);
@@ -59,7 +59,7 @@ public class GraphDfsTests
             [1, 1, 1]
         };
 
-        var solution = new GraphDfsFindCircleNum();
+        var solution = new NumberOfProvinces();
         var result = solution.FindCircleNum(isConnected);
 
         Assert.Equal(1, result);
@@ -76,7 +76,7 @@ public class GraphDfsTests
             [1]
         };
 
-        var solution = new GraphDfsFindCircleNum();
+        var solution = new NumberOfProvinces();
         var result = solution.FindCircleNum(isConnected);
 
         Assert.Equal(1, result);
@@ -96,7 +96,7 @@ public class GraphDfsTests
             [1, 0, 1, 1]
         };
 
-        var solution = new GraphDfsFindCircleNum();
+        var solution = new NumberOfProvinces();
         var result = solution.FindCircleNum(isConnected);
 
         Assert.Equal(1, result);
@@ -122,7 +122,7 @@ public class GraphDfsTests
             ['0', '0', '0', '0', '0']
         };
 
-        var solution = new GraphDfsNumIslands();
+        var solution = new NumberOfIslands();
         var result = solution.NumIslands(grid);
 
         Assert.Equal(1, result);
@@ -142,7 +142,7 @@ public class GraphDfsTests
             ['0', '0', '0', '1', '1']
         };
 
-        var solution = new GraphDfsNumIslands();
+        var solution = new NumberOfIslands();
         var result = solution.NumIslands(grid);
 
         Assert.Equal(3, result);
@@ -161,7 +161,7 @@ public class GraphDfsTests
             ['0', '0', '0']
         };
 
-        var solution = new GraphDfsNumIslands();
+        var solution = new NumberOfIslands();
         var result = solution.NumIslands(grid);
 
         Assert.Equal(0, result);
@@ -179,7 +179,7 @@ public class GraphDfsTests
             ['1', '1']
         };
 
-        var solution = new GraphDfsNumIslands();
+        var solution = new NumberOfIslands();
         var result = solution.NumIslands(grid);
 
         Assert.Equal(1, result);
@@ -196,7 +196,7 @@ public class GraphDfsTests
             ['1']
         };
 
-        var solution = new GraphDfsNumIslands();
+        var solution = new NumberOfIslands();
         var result = solution.NumIslands(grid);
 
         Assert.Equal(1, result);
@@ -388,7 +388,7 @@ public class GraphDfsTests
             new List<int> { 4, 2 }
         };
 
-        var solution = new MiniumNumberOfVerticesToReachAllNodes();
+        var solution = new MinimumNumberOfVerticesToReachAllNodes();
         var result = solution.FindSmallestSetOfVertices(6, edges);
 
         Assert.Equal(2, result.Count);
@@ -411,7 +411,7 @@ public class GraphDfsTests
             new List<int> { 2, 4 }
         };
 
-        var result = MiniumNumberOfVerticesToReachAllNodes.FindSmallestSetOfVerticesWithInDegreeApproach(5, edges);
+        var result = MinimumNumberOfVerticesToReachAllNodes.FindSmallestSetOfVerticesWithInDegreeApproach(5, edges);
 
         Assert.Equal(3, result.Count);
         Assert.Contains(0, result);
@@ -432,7 +432,7 @@ public class GraphDfsTests
             new List<int> { 2, 3 }
         };
 
-        var result = MiniumNumberOfVerticesToReachAllNodes.FindSmallestSetOfVerticesWithInDegreeApproach(4, edges);
+        var result = MinimumNumberOfVerticesToReachAllNodes.FindSmallestSetOfVerticesWithInDegreeApproach(4, edges);
 
         Assert.Single(result);
         Assert.Contains(0, result);
@@ -457,7 +457,7 @@ public class GraphDfsTests
             [2, 0]
         };
 
-        var solution = new FindExistedPathInGraph();
+        var solution = new FindIfPathExistsInGraph();
         var result = solution.ValidPath(3, edges, 0, 2);
 
         Assert.True(result);
@@ -478,7 +478,7 @@ public class GraphDfsTests
             [4, 3]
         };
 
-        var solution = new FindExistedPathInGraph();
+        var solution = new FindIfPathExistsInGraph();
         var result = solution.ValidPath(6, edges, 0, 5);
 
         Assert.False(result);
@@ -496,7 +496,7 @@ public class GraphDfsTests
             [1, 2]
         };
 
-        var solution = new FindExistedPathInGraph();
+        var solution = new FindIfPathExistsInGraph();
         var result = solution.ValidPath(3, edges, 0, 0);
 
         Assert.True(result);
@@ -510,10 +510,62 @@ public class GraphDfsTests
     {
         var edges = Array.Empty<int[]>();
 
-        var solution = new FindExistedPathInGraph();
+        var solution = new FindIfPathExistsInGraph();
         var result = solution.ValidPath(1, edges, 0, 0);
 
         Assert.True(result);
+    }
+
+    #endregion
+
+    #region Isolated nodes, CountComponents, MaxAreaOfIsland and ReachableNodes Tests
+
+    [Fact]
+    public void FindSmallestSetOfVertices_WithIsolatedNode_IncludesIt()
+    {
+        var dfsResult = new MinimumNumberOfVerticesToReachAllNodes().FindSmallestSetOfVertices(3, [[0, 1]]);
+        var inDegreeResult = MinimumNumberOfVerticesToReachAllNodes.FindSmallestSetOfVerticesWithInDegreeApproach(3, [[0, 1]]);
+
+        Assert.Equal([0, 2], dfsResult.Order());
+        Assert.Equal([0, 2], inDegreeResult.Order());
+    }
+
+    [Theory]
+    [InlineData(5, new[] { 0, 1, 1, 2, 3, 4 }, 2)]
+    [InlineData(5, new[] { 0, 1, 1, 2, 2, 3, 3, 4 }, 1)]
+    [InlineData(3, new int[0], 3)]
+    public void CountComponents_WithVariousGraphs_ReturnsComponentCount(int n, int[] flatEdges, int expected)
+    {
+        int[][] edges = [.. flatEdges.Chunk(2)];
+
+        Assert.Equal(expected, new ConnectedComponentsInUndirectedGraph().CountComponents(n, edges));
+    }
+
+    [Fact]
+    public void MaxAreaOfIsland_LeetCodeExample_ReturnsSix()
+    {
+        int[][] grid =
+        [
+            [0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
+            [0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0],
+            [0, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0],
+        ];
+
+        Assert.Equal(6, new MaxAreaOfIslandSolution().MaxAreaOfIsland(grid));
+        Assert.Equal(0, new MaxAreaOfIslandSolution().MaxAreaOfIsland([[0, 0, 0, 0, 0, 0, 0, 0]]));
+    }
+
+    [Fact]
+    public void ReachableNodes_LeetCodeExamples_CountNodesReachableWithoutRestricted()
+    {
+        Assert.Equal(4, new ReachableNodesWithRestrictions().ReachableNodes(7, [[0, 1], [1, 2], [3, 1], [4, 0], [0, 5], [5, 6]], [4, 5]));
+        Assert.Equal(3, new ReachableNodesWithRestrictions().ReachableNodes(7, [[0, 1], [0, 2], [0, 5], [0, 4], [3, 2], [6, 5]], [4, 2, 1]));
+        Assert.Equal(0, new ReachableNodesWithRestrictions().ReachableNodes(2, [[0, 1]], [0]));
     }
 
     #endregion

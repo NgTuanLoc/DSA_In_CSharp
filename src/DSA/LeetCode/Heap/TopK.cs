@@ -1,120 +1,98 @@
-
 namespace DSA.LeetCode.Heap;
 
 public static class TopK
 {
-    // https://leetcode.com/problems/top-k-frequent-elements/description/
+    // https://leetcode.com/problems/top-k-frequent-elements/
     public static int[] TopKFrequent(int[] nums, int k)
     {
-        Dictionary<int, int> dict = [];
-        PriorityQueue<int, int> heap = new();
-        var result = new int[k];
-
+        Dictionary<int, int> counts = [];
         foreach (var num in nums)
         {
-            if (dict.ContainsKey(num))
-            {
-                dict[num] += 1;
-                continue;
-            }
-            dict[num] = 1;
+            counts[num] = counts.GetValueOrDefault(num) + 1;
         }
 
-        foreach (var kvp in dict)
+        PriorityQueue<int, int> heap = new(); // most frequent first
+        foreach (var (num, count) in counts)
         {
-            heap.Enqueue(kvp.Key, -kvp.Value);
+            heap.Enqueue(num, -count);
         }
 
-        while (k != 0)
+        var result = new int[k];
+        for (var i = k - 1; i >= 0; i--)
         {
-            k--;
-            result[k] = heap.Dequeue();
+            result[i] = heap.Dequeue();
         }
 
         return result;
     }
 
-    // https://leetcode.com/problems/find-k-closest-elements/description/
+    // https://leetcode.com/problems/find-k-closest-elements/
     public static IList<int> FindClosestElements(int[] arr, int k, int x)
     {
-        double eps = 0.1;
-        List<int> result = [];
-        PriorityQueue<int, double> heap = new(); // element - diff
-
-        foreach (var item in arr)
+        // Closest first; on equal distance the smaller value wins, so the value is the tie-breaker.
+        PriorityQueue<int, (int Distance, int Value)> heap = new();
+        foreach (var num in arr)
         {
-            var priority = (double)Math.Abs(item - x);
-            priority = item > x ? priority + eps : priority;
-            heap.Enqueue(item, priority);
+            heap.Enqueue(num, (Math.Abs(num - x), num));
         }
 
-        while (k != 0)
+        List<int> result = [];
+        for (var i = 0; i < k; i++)
         {
-            k--;
             result.Add(heap.Dequeue());
         }
 
         result.Sort();
-
         return result;
     }
 
-    // https://leetcode.com/problems/kth-largest-element-in-an-array/description/
+    // https://leetcode.com/problems/kth-largest-element-in-an-array/
     public static int FindKthLargest(int[] nums, int k)
     {
-        PriorityQueue<int, int> heap = new();
-        var result = 0;
+        PriorityQueue<int, int> heap = new(); // largest first
         foreach (var num in nums)
         {
             heap.Enqueue(num, -num);
         }
 
-        while (k != 0)
+        for (var i = 1; i < k; i++)
         {
-            result = heap.Dequeue();
-            k--;
+            heap.Dequeue();
         }
 
-        return result;
+        return heap.Dequeue();
     }
 
-    // https://leetcode.com/problems/k-closest-points-to-origin/description/
+    // https://leetcode.com/problems/k-closest-points-to-origin/
     public static int[][] KClosest(int[][] points, int k)
     {
-        PriorityQueue<int[], double> heap = new();
-        var result = new int[k][];
-
+        // Comparing squared distances avoids the square root and keeps the math in integers.
+        PriorityQueue<int[], int> heap = new();
         foreach (var point in points)
         {
-            heap.Enqueue(point, GetEuclideanDistance(point, [0, 0]));
+            heap.Enqueue(point, point[0] * point[0] + point[1] * point[1]);
         }
 
-        while (k != 0)
+        var result = new int[k][];
+        for (var i = k - 1; i >= 0; i--)
         {
-            k--;
-            var point = heap.Dequeue();
-            result[k] = point;
+            result[i] = heap.Dequeue();
         }
 
         return result;
-    }
-
-    private static double GetEuclideanDistance(int[] point1, int[] point2)
-    {
-        return Math.Sqrt(Math.Pow(point1[0] - point2[0], 2) + Math.Pow(point1[1] - point2[1], 2));
     }
 }
 
-// https://leetcode.com/problems/kth-largest-element-in-a-stream/description/
+// https://leetcode.com/problems/kth-largest-element-in-a-stream/
+// A min-heap of the k largest values seen so far: its top is the k-th largest.
 public class KthLargest
 {
     private readonly int _k;
-    private readonly PriorityQueue<int, int> _minHeap;
+    private readonly PriorityQueue<int, int> _minHeap = new();
 
     public KthLargest(int k, int[] nums)
     {
         _k = k;
-        _minHeap = new PriorityQueue<int, int>();
 
         foreach (var num in nums)
         {

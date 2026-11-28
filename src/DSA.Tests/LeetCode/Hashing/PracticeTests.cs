@@ -620,23 +620,23 @@ public class PracticeTests
     }
 
     /// <summary>
-    /// Tests CloseStrings2 (alternative implementation) with close strings.
+    /// Tests CloseStringsWithCountArrays (alternative implementation) with close strings.
     /// </summary>
     [Fact]
-    public void CloseStrings2_WithCloseStrings_ReturnsTrue()
+    public void CloseStringsWithCountArrays_WithCloseStrings_ReturnsTrue()
     {
-        var result = Practice.CloseStrings2("abc", "bca");
+        var result = Practice.CloseStringsWithCountArrays("abc", "bca");
 
         Assert.True(result);
     }
 
     /// <summary>
-    /// Tests CloseStrings2 with different character sets.
+    /// Tests CloseStringsWithCountArrays with different character sets.
     /// </summary>
     [Fact]
-    public void CloseStrings2_WithDifferentSets_ReturnsFalse()
+    public void CloseStringsWithCountArrays_WithDifferentSets_ReturnsFalse()
     {
-        var result = Practice.CloseStrings2("aua", "bbz");
+        var result = Practice.CloseStringsWithCountArrays("aua", "bbz");
 
         Assert.False(result);
     }

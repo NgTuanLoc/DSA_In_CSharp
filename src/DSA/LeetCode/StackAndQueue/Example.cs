@@ -1,4 +1,4 @@
-using static DSA.LeetCode.StackAndQueue.Queues;
+using static DSA.Utils;
 
 namespace DSA.LeetCode.StackAndQueue;
 
@@ -6,61 +6,40 @@ public static class StackAndQueueExample
 {
     public static void Run()
     {
-        Console.WriteLine("+++++++++++++Stack and Queue+++++++++++++");
-        // // !=========Valid Parentheses=========
-        // Console.WriteLine(Stacks.IsValid("()"));
-        // Console.WriteLine(Stacks.IsValid("()[]{}"));
-        // Console.WriteLine(Stacks.IsValid("(]"));
-        // Console.WriteLine(Stacks.IsValid("([])"));
-        // Console.WriteLine(Stacks.IsValid("([)]"));
+        Header("Stacks");
+        Print(Stacks.IsValid("()[]{}"));
+        Print(Stacks.IsValid("(]"));
+        Print(Stacks.IsValid("([)]"));
+        Print(Stacks.RemoveDuplicates("abbaca"));
+        Print(Stacks.RemoveDuplicates("azxxzy"));
+        Print(Stacks.BackspaceCompare("ab#c", "ad#c"));
+        Print(Stacks.BackspaceCompare("a#c", "b"));
+        Print(Stacks.SimplifyPath("/home//foo/"));
+        Print(Stacks.SimplifyPath("/home/user/Documents/../Pictures"));
+        Print(Stacks.SimplifyPath("/../"));
+        Print(Stacks.SimplifyPath("/.../a/../b/c/../d/./"));
+        Print(Stacks.MakeGood("leEeetcode"));
+        Print(Stacks.MakeGood("abBAcC"));
 
-        // // !=========Remove All Adjacent Duplicates In String=========
-        // Console.WriteLine(Stacks.RemoveDuplicates("abbaca"));
-        // Console.WriteLine(Stacks.RemoveDuplicates("azxxzy"));
+        Header("Queues");
+        var counter = new RecentCounter();
+        Print(counter.Ping(1));
+        Print(counter.Ping(100));
+        Print(counter.Ping(3001));
+        Print(counter.Ping(3002));
 
-        // // !=========Remove All Adjacent Duplicates In String=========
-        // Console.WriteLine(Stacks.BackspaceCompare("ab#c", "ad#c"));
-        // Console.WriteLine(Stacks.BackspaceCompare("ab##", "c#d#"));
-        // Console.WriteLine(Stacks.BackspaceCompare("a#c", "b"));
-        // Console.WriteLine(Stacks.BackspaceCompare("a##c", "#a#c"));
+        var average = new MovingAverage(3);
+        Print(average.Next(1));
+        Print(average.Next(10));
+        Print(average.Next(3));
+        Print(average.Next(5));
 
-        // // !=========Simplify Path=========
-        // Console.WriteLine(Stacks.SimplifyPath("/home/"));
-        // Console.WriteLine(Stacks.SimplifyPath("/home//foo/"));
-        // Console.WriteLine(Stacks.SimplifyPath("/home/user/Documents/../Pictures"));
-        // Console.WriteLine(Stacks.SimplifyPath("/../"));
-        // Console.WriteLine(Stacks.SimplifyPath("/.../a/../b/c/../d/./"));
-
-        // // !=========Make The String Great=========
-        // Console.WriteLine(Stacks.MakeGood("leEeetcode"));
-        // Console.WriteLine(Stacks.MakeGood("abBAcC"));
-        // Console.WriteLine(Stacks.MakeGood("s"));
-
-        // // !=========Number of Recent Calls=========
-        // var recentCounter = new RecentCounter();
-        // Console.WriteLine(recentCounter.Ping(1));
-        // Console.WriteLine(recentCounter.Ping(100));
-        // Console.WriteLine(recentCounter.Ping(3001));
-        // Console.WriteLine(recentCounter.Ping(3002));
-
-        // // !=========Moving Average from Data Stream=========
-        // var movingAverage = new MovingAverage(3);
-        // Console.WriteLine(movingAverage.Next(1));
-        // Console.WriteLine(movingAverage.Next(10));
-        // Console.WriteLine(movingAverage.Next(3));
-        // Console.WriteLine(movingAverage.Next(5));
-
-        // // !=========Daily Temperatures=========
-        // Utils.Print(Monotonic.DailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]));
-        // Utils.Print(Monotonic.DailyTemperatures([30, 40, 50, 60]));
-        // Utils.Print(Monotonic.DailyTemperatures([30, 60, 90]));
-
-        // // !=========Sliding Window Maximum=========
-        // Utils.Print(Monotonic.MaxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3));
-        // Utils.Print(Monotonic.MaxSlidingWindow([1], 1));
-        // !=========Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit=========
-        Console.WriteLine(Monotonic.LongestSubarray([8, 2, 4, 7], 4));
-        Console.WriteLine(Monotonic.LongestSubarray([10, 1, 2, 4, 7, 2], 5));
-        Console.WriteLine(Monotonic.LongestSubarray([4, 2, 2, 2, 4, 4, 2, 2], 0));
+        Header("Monotonic stacks and deques");
+        Print(Monotonic.DailyTemperatures([73, 74, 75, 71, 69, 72, 76, 73]));
+        Print(Monotonic.DailyTemperatures([30, 60, 90]));
+        Print(Monotonic.MaxSlidingWindow([1, 3, -1, -3, 5, 3, 6, 7], 3));
+        Print(Monotonic.LongestSubarray([8, 2, 4, 7], 4));
+        Print(Monotonic.LongestSubarray([10, 1, 2, 4, 7, 2], 5));
+        Print(Monotonic.LongestSubarray([4, 2, 2, 2, 4, 4, 2, 2], 0));
     }
 }

@@ -1,69 +1,34 @@
-using DSA.Algorithm.Helpers;
+using System.Diagnostics;
 using DSA.Algorithm.SortAlgorithm.SortStrategy;
 
 namespace DSA.Algorithm.SortAlgorithm;
+
 public static class SortDemo
 {
     public static void Run()
     {
-        Console.Clear();
+        List<int> data = [4, 6, 9, 1, 2, -5, 3];
+        ISortStrategy[] strategies =
+        [
+            new BubbleSortStrategy(),
+            new SelectionSortStrategy(),
+            new InsertionSortStrategy(),
+            new MergeSortStrategy(),
+            new QuickSortStrategy(),
+            new RadixSortStrategy(),
+        ];
 
-        var bubbleSortStrategy = new BubbleSortStrategy();
-        var selectionSortStrategy = new SelectionSortStrategy();
-        var insertionSortStrategy = new InsertionSortStrategy();
-        var radixSortStrategy = new RadixSortStrategy();
-        var mergeSortStrategy = new MergeSortStrategy();
-        var quickSortStrategy = new QuickSortStrategy();
+        Console.WriteLine($"Input: [{string.Join(", ", data)}]");
+        var context = new SortContext(strategies[0]);
 
-        var sortContext = new SortContext();
-
-        int choice = 0;
-
-        switch (choice)
+        foreach (var strategy in strategies)
         {
-            case 1:
-                sortContext.SetSortStrategy(bubbleSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "BUBBLE SORT");
-                break;
-            case 2:
-                sortContext.SetSortStrategy(selectionSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "SELECTION SORT");
-                break;
-            case 3:
-                sortContext.SetSortStrategy(insertionSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "INSERTION SORT");
-                break;
-            case 4:
-                sortContext.SetSortStrategy(radixSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "RADIX SORT");
-                break;
-            case 5:
-                sortContext.SetSortStrategy(mergeSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "MERGE SORT");
-                break;
-            case 6:
-                sortContext.SetSortStrategy(quickSortStrategy);
-                SortHelper.PrintList(sortContext.Sort(), "QUICK SORT");
-                break;
-            default:
-                sortContext.SetSortStrategy(bubbleSortStrategy);
-                sortContext.Sort();
+            context.SetSortStrategy(strategy);
+            var stopwatch = Stopwatch.StartNew();
+            var sorted = context.Sort(data);
+            stopwatch.Stop();
 
-                sortContext.SetSortStrategy(selectionSortStrategy);
-                sortContext.Sort();
-
-                sortContext.SetSortStrategy(insertionSortStrategy);
-                sortContext.Sort();
-
-                sortContext.SetSortStrategy(radixSortStrategy);
-                sortContext.Sort();
-
-                sortContext.SetSortStrategy(mergeSortStrategy);
-                sortContext.Sort();
-
-                sortContext.SetSortStrategy(quickSortStrategy);
-                sortContext.Sort();
-                break;
+            Console.WriteLine($"{strategy.GetType().Name,-22} [{string.Join(", ", sorted)}]  {stopwatch.Elapsed.TotalMicroseconds:F1} us");
         }
     }
 }

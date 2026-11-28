@@ -86,14 +86,14 @@ public class BinarySearchTreeTests
     }
 
     /// <summary>
-    /// Tests RangeSumBST_Iteration with basic BST.
+    /// Tests RangeSumBSTIterative with basic BST.
     /// </summary>
     [Fact]
-    public void RangeSumBST_Iteration_WithBasicBST_ReturnsCorrectSum()
+    public void RangeSumBSTIterative_WithBasicBST_ReturnsCorrectSum()
     {
         var root = Utils.BuildBinaryTree([10, 5, 15, 3, 7, null, 18]);
 
-        var result = BinarySearchTree.RangeSumBST_Iteration(root!, 7, 15);
+        var result = BinarySearchTree.RangeSumBSTIterative(root!, 7, 15);
 
         Assert.Equal(32, result);
     }
@@ -144,14 +144,14 @@ public class BinarySearchTreeTests
     }
 
     /// <summary>
-    /// Tests GetMinimumDifference_Iteration with basic BST.
+    /// Tests GetMinimumDifferenceIterative with basic BST.
     /// </summary>
     [Fact]
-    public void GetMinimumDifference_Iteration_WithBasicBST_ReturnsMinDifference()
+    public void GetMinimumDifferenceIterative_WithBasicBST_ReturnsMinDifference()
     {
         var root = Utils.BuildBinaryTree([4, 2, 6, 1, 3]);
 
-        var result = BinarySearchTree.GetMinimumDifference_Iteration(root!);
+        var result = BinarySearchTree.GetMinimumDifferenceIterative(root!);
 
         Assert.Equal(1, result);
     }
@@ -239,27 +239,27 @@ public class BinarySearchTreeTests
     }
 
     /// <summary>
-    /// Tests IsValidBST_Iteration with valid BST.
+    /// Tests IsValidBSTIterative with valid BST.
     /// </summary>
     [Fact]
-    public void IsValidBST_Iteration_WithValidBST_ReturnsTrue()
+    public void IsValidBSTIterative_WithValidBST_ReturnsTrue()
     {
         var root = Utils.BuildBinaryTree([2, 1, 3]);
 
-        var result = BinarySearchTree.IsValidBST_Iteration(root!);
+        var result = BinarySearchTree.IsValidBSTIterative(root!);
 
         Assert.True(result);
     }
 
     /// <summary>
-    /// Tests IsValidBST_Iteration with invalid BST.
+    /// Tests IsValidBSTIterative with invalid BST.
     /// </summary>
     [Fact]
-    public void IsValidBST_Iteration_WithInvalidBST_ReturnsFalse()
+    public void IsValidBSTIterative_WithInvalidBST_ReturnsFalse()
     {
         var root = Utils.BuildBinaryTree([5, 1, 4, null, null, 3, 6]);
 
-        var result = BinarySearchTree.IsValidBST_Iteration(root!);
+        var result = BinarySearchTree.IsValidBSTIterative(root!);
 
         Assert.False(result);
     }
@@ -301,11 +301,12 @@ public class BinarySearchTreeTests
     /// Tests InsertIntoBST with null root.
     /// </summary>
     [Fact]
-    public void InsertIntoBST_WithNullRoot_ReturnsNull()
+    public void InsertIntoBST_WithNullRoot_ReturnsNewRoot()
     {
         var result = BinarySearchTree.InsertIntoBST(null, 5);
 
-        Assert.Null(result);
+        Assert.NotNull(result);
+        Assert.Equal(5, result.Val);
     }
 
     /// <summary>

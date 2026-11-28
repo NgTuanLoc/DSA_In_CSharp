@@ -239,17 +239,20 @@ public class MonotonicTests
     #region LongestSubarray Tests
 
     /// <summary>
-    /// Tests LongestSubarray placeholder method.
+    /// Tests LongestSubarray on the LeetCode examples.
     /// https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/description/
     /// Pattern: Monotonic deques - maintain min and max for absolute difference check
-    /// Note: This test is for the stub implementation and will need updating when implemented.
     /// </summary>
-    [Fact]
-    public void LongestSubarray_Placeholder_ReturnsOne()
+    [Theory]
+    [InlineData(new[] { 8, 2, 4, 7 }, 4, 2)]
+    [InlineData(new[] { 10, 1, 2, 4, 7, 2 }, 5, 4)]
+    [InlineData(new[] { 4, 2, 2, 2, 4, 4, 2, 2 }, 0, 3)]
+    [InlineData(new[] { 1 }, 0, 1)]
+    public void LongestSubarray_WithVariousInputs_ReturnsLongestLength(int[] nums, int limit, int expected)
     {
-        var result = Monotonic.LongestSubarray([8, 2, 4, 7], 4);
+        var result = Monotonic.LongestSubarray(nums, limit);
 
-        Assert.Equal(1, result);
+        Assert.Equal(expected, result);
     }
 
     #endregion

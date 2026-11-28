@@ -1,11 +1,12 @@
-﻿namespace DSA;
+namespace DSA.LeetCode.Heap;
 
+// PriorityQueue<TElement, TPriority> is a min-heap; enqueueing with a negated priority makes it act as a max-heap.
 public static class HeapSolution
 {
     // https://leetcode.com/problems/last-stone-weight/
     public static int LastStoneWeight(int[] stones)
     {
-        PriorityQueue<int, int> heap = new(); // element - priority order (min heap)
+        PriorityQueue<int, int> heap = new();
 
         foreach (var stone in stones)
         {
@@ -14,19 +15,17 @@ public static class HeapSolution
 
         while (heap.Count > 1)
         {
-            var stone1 = heap.Dequeue();
-            var stone2 = heap.Dequeue();
-            heap.Enqueue(Math.Abs(stone1 - stone2), -Math.Abs(stone1 - stone2));
+            var remaining = Math.Abs(heap.Dequeue() - heap.Dequeue());
+            heap.Enqueue(remaining, -remaining);
         }
 
         return heap.Count != 0 ? heap.Dequeue() : 0;
     }
 
+    // https://leetcode.com/problems/minimum-operations-to-halve-array-sum/
     public static int HalveArray(int[] nums)
     {
-        // https://leetcode.com/problems/minimum-operations-to-halve-array-sum/description/
-        var result = 0;
-        var heap = new PriorityQueue<double, double>();
+        PriorityQueue<double, double> heap = new();
         double target = 0;
 
         foreach (var num in nums)
@@ -37,47 +36,46 @@ public static class HeapSolution
 
         target /= 2;
 
+        var operations = 0;
         while (target > 0)
         {
-            var max = heap.Dequeue();
-            var halfMax = max / 2;
-            target -= halfMax;
-            heap.Enqueue(halfMax, -halfMax);
-            result++;
+            var half = heap.Dequeue() / 2;
+            target -= half;
+            heap.Enqueue(half, -half);
+            operations++;
         }
 
-        return result;
+        return operations;
     }
 
     // https://leetcode.com/problems/remove-stones-to-minimize-the-total/
     public static int MinStoneSum(int[] piles, int k)
     {
-        var result = 0;
-        var heap = new PriorityQueue<int, int>();
+        PriorityQueue<int, int> heap = new();
+        var total = 0;
 
         foreach (var pile in piles)
         {
             heap.Enqueue(pile, -pile);
-            result += pile;
+            total += pile;
         }
 
-        while (k != 0 && heap.Count != 0)
+        for (var i = 0; i < k && heap.Count != 0; i++)
         {
-            var max = heap.Dequeue();
-            var halfMax = (int)Math.Ceiling((double)max / 2);
-            result = result - max + halfMax;
-            heap.Enqueue(halfMax, -halfMax);
-            k--;
+            var largest = heap.Dequeue();
+            var removed = largest / 2;
+            total -= removed;
+            heap.Enqueue(largest - removed, -(largest - removed));
         }
 
-        return result;
+        return total;
     }
 
     // https://leetcode.com/problems/minimum-cost-to-connect-sticks/
     public static int ConnectSticks(int[] sticks)
     {
-        var result = 0;
-        var heap = new PriorityQueue<int, int>();
+        PriorityQueue<int, int> heap = new();
+        var cost = 0;
 
         foreach (var stick in sticks)
         {
@@ -86,11 +84,11 @@ public static class HeapSolution
 
         while (heap.Count > 1)
         {
-            var combinedStick = heap.Dequeue() + heap.Dequeue();
-            heap.Enqueue(combinedStick, combinedStick);
-            result += combinedStick;
+            var combined = heap.Dequeue() + heap.Dequeue();
+            heap.Enqueue(combined, combined);
+            cost += combined;
         }
 
-        return result;
+        return cost;
     }
 }
